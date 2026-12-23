@@ -306,24 +306,7 @@ public sealed class McpToolService
         return result.IsError ? "错误：" + joined : joined;
     }
 
-    static JsonObject ToObject(object? args)
-    {
-        switch (args)
-        {
-            case null:
-                return new JsonObject();
-            case JsonObject obj:
-                return obj;
-            case JsonNode node:
-                return node as JsonObject ?? new JsonObject();
-            case string s:
-                return JsonNode.Parse(string.IsNullOrWhiteSpace(s) ? "{}" : s) as JsonObject ?? new JsonObject();
-            case JsonElement el:
-                return JsonNode.Parse(el.GetRawText()) as JsonObject ?? new JsonObject();
-            default:
-                return JsonSerializer.SerializeToNode(args) as JsonObject ?? new JsonObject();
-        }
-    }
+    static JsonObject ToObject(object? args) => StructuredOutput.ToJsonObject(args);
 
     void AddDiagnostic(string message)
     {

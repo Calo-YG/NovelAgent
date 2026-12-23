@@ -96,11 +96,74 @@ public static class StructuredOutput
                 return s;
             case JsonElement el:
                 return el.ValueKind == JsonValueKind.String ? el.GetString() : el.GetRawText();
-            case IDictionary<string, object?> dict:
-                return JsonSerializer.Serialize(dict);
             default:
-                try { return JsonSerializer.Serialize(args); }
-                catch { return args.ToString(); }
+                return ToJsonNode(args)?.ToJsonString() ?? args.ToString();
+        }
+    }
+
+    /// <summary>不依赖反射地把工具调用参数转换为 JsonObject（AOT 友好）。</summary>
+    public static JsonObject ToJsonObject(object? args)
+    {
+        switch (args)
+        {
+            case null:
+                return new JsonObject();
+            case JsonObject obj:
+                return obj;
+            case JsonNode node:
+                return node as JsonObject ?? new JsonObject();
+            case string s:
+                return JsonNode.Parse(string.IsNullOrWhiteSpace(s) ? "{}" : s) as JsonObject ?? new JsonObject();
+            case JsonElement el:
+                if (el.ValueKind == JsonValueKind.Object)
+                    return JsonNode.Parse(el.GetRawText()) as JsonObject ?? new JsonObject();
+                if (el.ValueKind == JsonValueKind.String)
+                    return JsonNode.Parse(string.IsNullOrWhiteSpace(el.GetString()) ? "{}" : el.GetString()!) as JsonObject ?? new JsonObject();
+                return new JsonObject();
+            default:
+                return ToJsonNode(args) as JsonObject ?? new JsonObject();
+        }
+    }
+
+    static JsonNode? ToJsonNode(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                return null;
+            case JsonNode node:
+                return node.DeepClone();
+            case JsonElement el:
+                return JsonNode.Parse(el.GetRawText());
+            case string s:
+                return JsonValue.Create(s);
+            case bool b:
+                return JsonValue.Create(b);
+            case int i:
+                return JsonValue.Create(i);
+            case long l:
+                return JsonValue.Create(l);
+            case double d:
+                return JsonValue.Create(d);
+            case decimal m:
+                return JsonValue.Create(m);
+            case float f:
+                return JsonValue.Create((double)f);
+            case IEnumerable<KeyValuePair<string, object?>> dict:
+                var obj = new JsonObject();
+                foreach (var kv in dict) obj[kv.Key] = ToJsonNode(kv.Value);
+                return obj;
+            case System.Collections.IDictionary map:
+                var mapObj = new JsonObject();
+                foreach (System.Collections.DictionaryEntry entry in map)
+                    if (entry.Key is not null) mapObj[entry.Key.ToString() ?? ""] = ToJsonNode(entry.Value);
+                return mapObj;
+            case System.Collections.IEnumerable list:
+                var arr = new JsonArray();
+                foreach (var item in list) arr.Add(ToJsonNode(item));
+                return arr;
+            default:
+                return JsonValue.Create(value.ToString());
         }
     }
 

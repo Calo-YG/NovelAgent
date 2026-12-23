@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest, macos-latest ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        run: dotnet build NovelAgent.csproj -c Release --nologo
+
+      - name: Self test
+        run: dotnet bin/Release/net11.0/NovelAgent.dll --selftest
+
+      - name: Full flow test
+        run: dotnet bin/Release/net11.0/NovelAgent.dll --fulltest
+
+  aot:
+    name: Native AOT smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest, macos-latest ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install Linux AOT prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Resolve native RID
+        id: rid
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            Windows) echo "rid=win-x64" >> "$GITHUB_OUTPUT" ;;
+            Linux) echo "rid=linux-x64" >> "$GITHUB_OUTPUT" ;;
+            macOS)
+              if [ "$(uname -m)" = "arm64" ]; then echo "rid=osx-arm64" >> "$GITHUB_OUTPUT"; else echo "rid=osx-x64" >> "$GITHUB_OUTPUT"; fi ;;
+          esac
+
+      - name: Publish Native AOT
+        run: >-
+          dotnet publish NovelAgent.csproj -c Release -r ${{ steps.rid.outputs.rid }}
+          -p:PublishAot=true -p:DebugType=none -p:StripSymbols=true -o dist/aot --nologo
+
+      - name: Self test (AOT binary)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            ./dist/aot/NovelAgent.exe --selftest
+          else
+            chmod +x ./dist/aot/NovelAgent
+            ./dist/aot/NovelAgent --selftest
+          fi

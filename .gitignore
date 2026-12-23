@@ -3,6 +3,7 @@ bin/
 obj/
 dist/
 publish/
+release/
 
 # 本地遗留的临时副本
 Models/Character.b64

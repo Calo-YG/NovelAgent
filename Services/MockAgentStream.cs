@@ -261,10 +261,9 @@ internal static class MockAgentStream
 
     static JsonArray ChapterArray(string text)
     {
-        var array = new JsonArray();
         int n = ExtractChapterNumber(text);
-        if (n > 0) array.Add(n);
-        return array;
+        if (n <= 0) return new JsonArray();
+        return JsonNode.Parse("[" + n + "]") as JsonArray ?? new JsonArray();
     }
 
     static string ForeshadowingStatusFromText(string text)

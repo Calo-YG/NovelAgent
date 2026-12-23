@@ -9,6 +9,12 @@ public enum SkillSource
     Project,
 }
 
+/// <summary>技能路由器输出：模型选择的相关技能名称。</summary>
+public sealed class SkillPick
+{
+    public List<string>? Skills { get; set; }
+}
+
 public sealed class SkillDefinition
 {
     public string Name { get; set; } = "";

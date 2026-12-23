@@ -18,16 +18,18 @@
 
 ## 下载与运行
 
-前往 [Releases](../../releases) 下载 **v1.0.1** 自包含包（均无需安装 .NET 运行时）：
+前往 [Releases](../../releases) 下载 **v1.1.0** 自包含包（均无需安装 .NET 运行时），每个平台提供便携单文件包与 **Native AOT** 包（体积更小、启动更快）：
 
-| 平台 | 文件 | 运行方式 |
+| 平台 | 便携单文件包 | Native AOT 包 |
 | --- | --- | --- |
-| Windows x64 | `NovelAgent-win-x64-v1.0.1.zip` | 解压后运行 `NovelAgent-win-x64\NovelAgent.exe` |
-| Windows ARM64 | `NovelAgent-win-arm64-v1.0.1.zip` | 解压后运行 `NovelAgent-win-arm64\NovelAgent.exe` |
-| macOS Apple Silicon | `NovelAgent-macos-arm64-v1.0.1.zip` | 解压得到 `NovelAgent.app`，双击运行（未签名，首次请右键 → 打开） |
-| macOS Intel | `NovelAgent-macos-x64-v1.0.1.zip` | 解压得到 `NovelAgent.app`，双击运行（未签名，首次请右键 → 打开） |
-| Linux x64 | `NovelAgent-linux-x64-v1.0.1.tar.gz` | `tar -xzf ...` 后运行 `NovelAgent-linux-x64/NovelAgent` |
-| Linux ARM64 | `NovelAgent-linux-arm64-v1.0.1.tar.gz` | `tar -xzf ...` 后运行 `NovelAgent-linux-arm64/NovelAgent` |
+| Windows x64 | `NovelAgent-win-x64-v1.1.0.zip` | `NovelAgent-win-x64-aot-v1.1.0.zip` |
+| Windows ARM64 | `NovelAgent-win-arm64-v1.1.0.zip` | — |
+| macOS Apple Silicon | `NovelAgent-macos-arm64-v1.1.0.zip` | `NovelAgent-macos-arm64-aot-v1.1.0.zip` |
+| macOS Intel | `NovelAgent-macos-x64-v1.1.0.zip` | — |
+| Linux x64 | `NovelAgent-linux-x64-v1.1.0.tar.gz` | `NovelAgent-linux-x64-aot-v1.1.0.tar.gz` |
+| Linux ARM64 | `NovelAgent-linux-arm64-v1.1.0.tar.gz` | — |
+
+> Native AOT 包名称后缀为 `-aot-`；macOS 的 AOT 包由 GitHub Actions 在 macOS 原生 runner 上构建。Windows/Linux 解压后运行 `NovelAgent.exe` / `NovelAgent`；macOS 解压得到 `NovelAgent.app`，双击运行（未签名，首次请右键 → 打开）。
 
 Linux 桌面运行需要系统具备 X11 或 Wayland 图形环境（常见桌面发行版默认已带）。macOS 包未做 Apple 公证，若被 Gatekeeper 拦截，请在「系统设置 → 隐私与安全性」中允许，或执行 `xattr -dr com.apple.quarantine NovelAgent.app`。
 
@@ -60,7 +62,29 @@ dotnet publish NovelAgent.csproj -c Release -r win-x64 --self-contained true `
   -o dist\NovelAgent-win-x64
 ```
 
+发布 Native AOT（需在目标平台上构建；Windows 需安装 Visual Studio C++ 生成工具，Linux 需 `clang` 与 `zlib1g-dev`）：
+
+```powershell
+dotnet publish NovelAgent.csproj -c Release -r win-x64 `
+  -p:PublishAot=true -p:DebugType=none -p:StripSymbols=true `
+  -o dist\aot-win-x64
+```
+
+应用自身的 JSON 持久化通过 `Services/NovelJsonContext.cs`（System.Text.Json 源生成）实现 AOT 兼容；Pi.AI 内置模型目录仍使用反射 JSON，因此项目启用了 `JsonSerializerIsReflectionEnabledByDefault`（见 `NovelAgent.csproj`）。
+
+使用 `scripts/package.py` 把发布输出打包为发布资产：
+
+```powershell
+python scripts/package.py --input dist\aot-win-x64 --rid win-x64 --version 1.1.0 --variant aot --out release
+```
+
 macOS 包为 `NovelAgent.app` 应用束（`Contents/MacOS/NovelAgent` + `Contents/MacOS/Skills` + `Info.plist`），Linux 包为保留可执行权限的 `tar.gz`。
+
+## GitHub Actions 与发布
+
+- `.github/workflows/ci.yml`：在 push / PR 时于 Windows、Linux、macOS 三个平台运行构建、自测（`--selftest`）、百万字全流程测试（`--fulltest`），并执行 Native AOT 冒烟构建与 AOT 自测。
+- `.github/workflows/release.yml`：推送 `v*` 标签（或手动 `workflow_dispatch`）时构建全部平台便携包与 Native AOT 包，自动上传到 GitHub Release。
+- AOT 构建仅在对应平台的原生 runner 上执行（Native AOT 需要本机链接器）；便携单文件包覆盖 Windows / Linux / macOS 的 x64 与 ARM64。
 
 ## 目录结构
 
@@ -73,6 +97,9 @@ macOS 包为 `NovelAgent.app` 应用束（`Contents/MacOS/NovelAgent` + `Content
 | `Skills/` | 内置写作技能（SKILL.md） |
 | `Styles/app.css` | 浅色/深色主题与界面样式 |
 | `SelfTest.cs` / `FullFlowTest.cs` | 无界面自测与百万字全流程测试 |
+| `Services/NovelJsonContext.cs` | System.Text.Json 源生成上下文（Native AOT 兼容） |
+| `.github/workflows/` | GitHub Actions：CI 测试与多平台发布 |
+| `scripts/package.py` | 跨平台发布包打包脚本 |
 
 ## 说明
 

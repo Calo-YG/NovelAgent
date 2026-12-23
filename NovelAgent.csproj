@@ -10,6 +10,8 @@
     <LangVersion>latest</LangVersion>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Pi.AI 内置模型目录依赖反射 JSON；应用自身持久化已改用 NovelJsonContext 源生成 -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 
   <ItemGroup>

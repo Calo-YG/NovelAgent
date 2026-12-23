@@ -432,11 +432,6 @@ public sealed class ChatAgentService
         }
     }
 
-    sealed class SkillPick
-    {
-        public List<string>? Skills { get; set; }
-    }
-
     static bool SkillMatches(SkillDefinition s, string userText)
     {
         string text = userText ?? "";
@@ -1398,29 +1393,7 @@ public sealed class ChatAgentService
 
     // ---------------- 辅助 ----------------
 
-    static JsonObject ToObject(object? args)
-    {
-        switch (args)
-        {
-            case null:
-                return new JsonObject();
-            case JsonObject obj:
-                return obj;
-            case JsonNode node:
-                return node as JsonObject ?? new JsonObject();
-            case string s:
-                return JsonNode.Parse(string.IsNullOrWhiteSpace(s) ? "{}" : s) as JsonObject ?? new JsonObject();
-            case JsonElement el:
-                if (el.ValueKind == JsonValueKind.Object)
-                    return JsonNode.Parse(el.GetRawText()) as JsonObject ?? new JsonObject();
-                if (el.ValueKind == JsonValueKind.String)
-                    return JsonNode.Parse(string.IsNullOrWhiteSpace(el.GetString()) ? "{}" : el.GetString()!) as JsonObject ?? new JsonObject();
-                return new JsonObject();
-            default:
-                try { return JsonNode.Parse(JsonSerializer.Serialize(args)) as JsonObject ?? new JsonObject(); }
-                catch { return new JsonObject(); }
-        }
-    }
+    static JsonObject ToObject(object? args) => StructuredOutput.ToJsonObject(args);
 
     static string Str(JsonObject args, string key)
     {

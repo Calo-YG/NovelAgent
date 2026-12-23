@@ -303,10 +303,10 @@ public static class SelfTest
             && builtIns.Exists(s => s.Name == "character-arc" && s.Body.Contains("update_character"))
             && builtIns.Exists(s => s.Name == "novel-studio" && s.Body.Contains("read_doc")));
 
-        string auditSchemaJson = JsonSerializer.Serialize(StructuredOutput.ToSchemaDictionary(StructuredOutput.AuditSchema));
+        string auditSchemaJson = StructuredOutput.ArgumentsToJson(StructuredOutput.ToSchemaDictionary(StructuredOutput.AuditSchema)) ?? "";
         Check("审校 Schema 数值字段保持为数字", auditSchemaJson.Contains("\"minimum\":0") && auditSchemaJson.Contains("\"maximum\":100")
             && !auditSchemaJson.Contains("\"minimum\":\"") && !auditSchemaJson.Contains("\"maximum\":\""), auditSchemaJson);
-        string memorySchemaJson = JsonSerializer.Serialize(StructuredOutput.ToSchemaDictionary(StructuredOutput.MemorySchema));
+        string memorySchemaJson = StructuredOutput.ArgumentsToJson(StructuredOutput.ToSchemaDictionary(StructuredOutput.MemorySchema)) ?? "";
         Check("记忆 Schema 可序列化", memorySchemaJson.StartsWith("{\"type\":\"object\"") && memorySchemaJson.Contains("\"characterGrowth\"") && memorySchemaJson.Contains("\"foreshadowing\""));
 
         Check("规范化技能标识", SkillRegistry.NormalizeSkillId(" My Skill! ") == "My-Skill"
