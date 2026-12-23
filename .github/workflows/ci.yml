@@ -13,10 +13,11 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, ubuntu-latest, macos-latest ]
+        os: [ windows-latest, ubuntu-latest ]
     steps:
       - uses: actions/checkout@v4
 
@@ -34,8 +35,9 @@ jobs:
         run: dotnet bin/Release/net11.0/NovelAgent.dll --fulltest
 
   aot:
-    name: Native AOT smoke (${{ matrix.os }})
+    name: Native AOT test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -67,12 +69,14 @@ jobs:
           dotnet publish NovelAgent.csproj -c Release -r ${{ steps.rid.outputs.rid }}
           -p:PublishAot=true -p:DebugType=none -p:StripSymbols=true -o dist/aot --nologo
 
-      - name: Self test (AOT binary)
+      - name: Self test & full flow test (AOT binary)
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then
             ./dist/aot/NovelAgent.exe --selftest
+            ./dist/aot/NovelAgent.exe --fulltest
           else
             chmod +x ./dist/aot/NovelAgent
             ./dist/aot/NovelAgent --selftest
+            ./dist/aot/NovelAgent --fulltest
           fi

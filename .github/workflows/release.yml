@@ -29,25 +29,23 @@ jobs:
           echo "Release version: $v"
 
   portable:
-    name: Portable (${{ matrix.rid }})
+    name: Portable (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     needs: version
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            rid: win-x64
-          - os: windows-latest
-            rid: win-arm64
-          - os: ubuntu-latest
-            rid: linux-x64
-          - os: ubuntu-latest
-            rid: linux-arm64
-          - os: macos-latest
-            rid: osx-x64
-          - os: macos-latest
-            rid: osx-arm64
+          - name: windows
+            os: windows-latest
+            rids: win-x64 win-arm64
+          - name: linux
+            os: ubuntu-latest
+            rids: linux-x64 linux-arm64
+          - name: macos
+            os: macos-latest
+            rids: osx-x64 osx-arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -55,35 +53,34 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Publish self-contained single-file
-        run: >-
-          dotnet publish NovelAgent.csproj -c Release -r ${{ matrix.rid }}
-          --self-contained true -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
-          -p:DebugType=none -p:DebugSymbols=false -o dist/portable --nologo
-
-      - name: Package
+      - name: Publish & package self-contained single-file
         shell: bash
         run: |
           PY=python3
           command -v python3 >/dev/null 2>&1 || PY=python
-          "$PY" scripts/package.py --input dist/portable --rid "${{ matrix.rid }}" --version "${{ needs.version.outputs.version }}" --out release
+          for rid in ${{ matrix.rids }}; do
+            dotnet publish NovelAgent.csproj -c Release -r "$rid" --self-contained true \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false \
+              -o "dist/portable-$rid" --nologo
+            "$PY" scripts/package.py --input "dist/portable-$rid" --rid "$rid" --version "${{ needs.version.outputs.version }}" --out release
+          done
 
       - name: Smoke test (Windows / Linux x64)
         shell: bash
         run: |
-          if [ "${{ matrix.rid }}" = "win-x64" ]; then
-            ./dist/portable/NovelAgent.exe --selftest
-          elif [ "${{ matrix.rid }}" = "linux-x64" ]; then
-            chmod +x ./dist/portable/NovelAgent
-            ./dist/portable/NovelAgent --selftest
+          if [ "${{ matrix.name }}" = "windows" ]; then
+            ./dist/portable-win-x64/NovelAgent.exe --selftest
+          elif [ "${{ matrix.name }}" = "linux" ]; then
+            chmod +x ./dist/portable-linux-x64/NovelAgent
+            ./dist/portable-linux-x64/NovelAgent --selftest
           else
-            echo "Skipping smoke test for ${{ matrix.rid }}"
+            echo "Skipping smoke test for ${{ matrix.name }}"
           fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: pkg-${{ matrix.rid }}
+          name: pkg-portable-${{ matrix.name }}
           path: release/*
           if-no-files-found: error
 
@@ -91,6 +88,7 @@ jobs:
     name: Native AOT (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: version
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -122,14 +120,16 @@ jobs:
           dotnet publish NovelAgent.csproj -c Release -r ${{ steps.rid.outputs.rid }}
           -p:PublishAot=true -p:DebugType=none -p:StripSymbols=true -o dist/aot --nologo
 
-      - name: Self test (AOT binary)
+      - name: Self test & full flow test (AOT binary)
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then
             ./dist/aot/NovelAgent.exe --selftest
+            ./dist/aot/NovelAgent.exe --fulltest
           else
             chmod +x ./dist/aot/NovelAgent
             ./dist/aot/NovelAgent --selftest
+            ./dist/aot/NovelAgent --fulltest
           fi
 
       - name: Package
