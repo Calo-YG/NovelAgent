@@ -209,12 +209,18 @@ public sealed class ChapterFileService
         if (number <= 0) return result;
         var dir = GetHistoryDir(bookId, number);
         if (!Directory.Exists(dir)) return result;
+        var entries = new List<(string Path, ChapterSnapshot Snapshot)>();
         foreach (var path in Directory.GetFiles(dir, "*.md"))
         {
             var snapshot = ReadSnapshotFile(path, number);
-            if (snapshot is not null) result.Add(snapshot);
+            if (snapshot is not null) entries.Add((path, snapshot));
         }
-        result.Sort((a, b) => string.CompareOrdinal(b.FileName, a.FileName));
+        entries.Sort((a, b) =>
+        {
+            int byTime = File.GetLastWriteTimeUtc(b.Path).CompareTo(File.GetLastWriteTimeUtc(a.Path));
+            return byTime != 0 ? byTime : string.CompareOrdinal(b.Snapshot.FileName, a.Snapshot.FileName);
+        });
+        foreach (var entry in entries) result.Add(entry.Snapshot);
         return result;
     }
 
@@ -246,7 +252,8 @@ public sealed class ChapterFileService
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
             string target = Path.Combine(dir, stamp + ".md");
             int n = 1;
-            while (File.Exists(target)) target = Path.Combine(dir, stamp + "-" + (n++).ToString(CultureInfo.InvariantCulture) + ".md");
+            // 使用 '~' 后缀，保证同一毫秒内多次保存时名称顺序仍然正确（'~' 的 ASCII 大于 '.'）。
+            while (File.Exists(target)) target = Path.Combine(dir, stamp + "~" + (n++).ToString(CultureInfo.InvariantCulture) + ".md");
             File.Copy(path, target);
             PruneSnapshots(dir);
         }
@@ -259,7 +266,11 @@ public sealed class ChapterFileService
         {
             var files = new List<string>(Directory.GetFiles(dir, "*.md"));
             if (files.Count <= MaxSnapshotsPerChapter) return;
-            files.Sort(StringComparer.Ordinal);
+            files.Sort((a, b) =>
+            {
+                int byTime = File.GetLastWriteTimeUtc(a).CompareTo(File.GetLastWriteTimeUtc(b));
+                return byTime != 0 ? byTime : string.CompareOrdinal(a, b);
+            });
             for (int i = 0; i < files.Count - MaxSnapshotsPerChapter; i++)
                 File.Delete(files[i]);
         }
