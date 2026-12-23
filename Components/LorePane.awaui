@@ -1,0 +1,272 @@
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden">
+    <div class="segmented shrink-0 self-start">
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.LoreDocsTabClass()" @onclick="App.SwitchLoreDocs">
+            <text>设定文档</text>
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.LoreMemoryTabClass()" @onclick="App.SwitchLoreMemory">
+            <text>长篇记忆</text>
+        </Button>
+    </div>
+
+    @if (App.IsLoreDocs())
+    {
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden">
+            <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+                @foreach (var d in App.LoreDocTabs())
+                {
+                    <Button @key="d.Index" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.LoreDocClass(d.Index)" @onclick="() => App.SelectLoreDoc(d.Index)">
+                        <text>@d.Title</text>
+                    </Button>
+                }
+            </div>
+            <div class="panel flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-3">
+                <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <text class="text-sm font-semibold">@App.LoreDocTitle()</text>
+                        <Badge Variant="BadgeVariant.Outline">@App.LoreDocFile()</Badge>
+                        @if (App.LoreEditNoticeText().Length > 0)
+                        {
+                            <text class="truncate text-xs text-muted-foreground">@App.LoreEditNoticeText()</text>
+                        }
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        @if (App.LoreEditing.Value)
+                        {
+                            <Button Variant="ButtonVariant.Default" Size="ButtonSize.Xs" @onclick="App.SaveLoreEdit">
+                                <text>保存</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" @onclick="App.CancelLoreEdit">
+                                <text>取消</text>
+                            </Button>
+                        }
+                        else
+                        {
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="App.BeginLoreEdit">
+                                <text>编辑</text>
+                            </Button>
+                        }
+                    </div>
+                </div>
+                @if (App.LoreEditing.Value)
+                {
+                    <div class="lore-editor-wrap">
+                        <Textarea Value="@App.LoreEditContent.Value" ValueChanged="v => App.LoreEditContent.Value = v ?? string.Empty" Class="lore-editor" Placeholder="在此编辑文档内容，支持 Markdown。点击「保存」、切换文档或离开时会自动保存。" />
+                    </div>
+                    <text class="shrink-0 text-xs text-muted-foreground">正在编辑 @App.LoreDocFile() · 点击「保存」或离开资料库时自动保存</text>
+                }
+                else
+                {
+                    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+                        <MarkdownView Content="@App.LoreDocContent()" Class="md-lore" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (App.IsLoreMemory())
+    {
+        <div class="grid min-h-0 min-w-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto pr-1">
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">人物（@(App.LoreCharacters().Count)）</text>
+                @if (App.LoreCharacters().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无结构化人物设定，在右侧会话输入 /characters 生成人物。</text>
+                }
+                @foreach (var p in App.LoreCharacters())
+                {
+                    <div @key="p.Id" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <text class="text-sm font-medium">@p.Name</text>
+                            <Badge Variant="BadgeVariant.Outline">@App.RoleText(p.Role)</Badge>
+                        </div>
+                        @if (p.Description.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">@p.Description</text>
+                        }
+                        @if (App.CharacterTraitsText(p).Length > 0)
+                        {
+                            <div class="flex gap-1 text-xs">
+                                <text class="shrink-0 text-muted-foreground">性格：</text>
+                                <text>@App.CharacterTraitsText(p)</text>
+                            </div>
+                        }
+                        @if (App.CharacterVoiceText(p).Length > 0)
+                        {
+                            <div class="flex gap-1 text-xs">
+                                <text class="shrink-0 text-muted-foreground">说话方式：</text>
+                                <text>@App.CharacterVoiceText(p)</text>
+                            </div>
+                        }
+                        @if (App.CharacterBehaviorText(p).Length > 0)
+                        {
+                            <div class="flex gap-1 text-xs">
+                                <text class="shrink-0 text-muted-foreground">行为模式：</text>
+                                <text>@App.CharacterBehaviorText(p)</text>
+                            </div>
+                        }
+                        @if (App.CharacterGrowthDirectionText(p).Length > 0)
+                        {
+                            <div class="flex gap-1 text-xs">
+                                <text class="shrink-0 text-muted-foreground">成长方向：</text>
+                                <text>@App.CharacterGrowthDirectionText(p)</text>
+                            </div>
+                        }
+                        @if (App.LoreCharacterGrowth(p.Name).Count > 0)
+                        {
+                            <div class="mt-1 flex flex-col gap-0.5 border-t border-border pt-1">
+                                <text class="text-xs font-medium">成长轨迹</text>
+                                @foreach (var g in App.LoreCharacterGrowth(p.Name))
+                                {
+                                    <text @key="g.Id" class="text-xs text-muted-foreground">@App.CharacterGrowthLine(g)</text>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">人物成长（@(App.LoreGrowth().Count)）</text>
+                @if (App.LoreGrowth().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无人物成长记录，运行全流程或 /memory 抽取记忆后生成。</text>
+                }
+                @foreach (var g in App.LoreGrowth())
+                {
+                    <div @key="g.Id" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <text class="text-sm font-medium">@g.CharacterName</text>
+                            <Badge Variant="BadgeVariant.Outline">@App.GrowthTypeText(g.Type)</Badge>
+                            <text class="ml-auto shrink-0 text-xs text-muted-foreground">第 @(g.ChapterNumber) 章</text>
+                        </div>
+                        @if (g.Before.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">变化前：@g.Before</text>
+                        }
+                        @if (g.After.Length > 0)
+                        {
+                            <text class="text-xs">变化后：@g.After</text>
+                        }
+                        @if (g.Trigger.Length > 0)
+                        {
+                            <text class="text-xs text-amber-500">触发：@g.Trigger</text>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">未回收伏笔（@(App.LoreForeshadowing().Count)）</text>
+                @if (App.LoreForeshadowing().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无未回收伏笔。</text>
+                }
+                @foreach (var f in App.LoreForeshadowing())
+                {
+                    <div @key="f.Id" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <text class="text-sm font-medium">@f.Title</text>
+                            <text class="text-xs text-amber-500">@App.ForeshadowingStatusText(f.Status)</text>
+                            <text class="ml-auto shrink-0 text-xs text-muted-foreground">第 @(f.PlantedChapter) 章</text>
+                        </div>
+                        @if (f.Description.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">@f.Description</text>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">支线（@(App.LoreSubplots().Count)）</text>
+                @if (App.LoreSubplots().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无支线记录。</text>
+                }
+                @foreach (var sp in App.LoreSubplots())
+                {
+                    <div @key="sp.Id" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <Badge Variant="BadgeVariant.Outline">@(sp.Line) 线</Badge>
+                            <text class="text-sm font-medium">@sp.Title</text>
+                            <text class="ml-auto shrink-0 text-xs text-muted-foreground">@App.SubplotStatusText(sp.Status)</text>
+                        </div>
+                        @if (sp.Progress.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">@sp.Progress</text>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">时间线（最近 @(App.LoreTimeline().Count)）</text>
+                @if (App.LoreTimeline().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无时间线事件。</text>
+                }
+                @foreach (var t in App.LoreTimeline())
+                {
+                    <div @key="t.Id" class="flex items-start gap-2 rounded-md border border-border p-2">
+                        <text class="shrink-0 text-xs text-muted-foreground">第 @(t.ChapterNumber) 章</text>
+                        <div class="flex min-w-0 flex-col gap-0.5">
+                            <text class="text-sm font-medium">@t.Title</text>
+                            @if (t.Location.Length > 0)
+                            {
+                                <text class="text-xs text-muted-foreground">@t.Time · @t.Location</text>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">章节摘要（最近 @(App.LoreSummaries().Count)）</text>
+                @if (App.LoreSummaries().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无章节摘要，运行全流程或 /memory 抽取记忆后生成。</text>
+                }
+                @foreach (var sum in App.LoreSummaries())
+                {
+                    <div @key="sum.ChapterNumber" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <text class="text-xs text-muted-foreground">第 @(sum.ChapterNumber) 章</text>
+                            <text class="text-sm font-medium">@sum.Title</text>
+                        </div>
+                        @if (sum.Summary.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">@sum.Summary</text>
+                        }
+                        @if (sum.EndingHook.Length > 0)
+                        {
+                            <text class="text-xs text-amber-500">钩子：@sum.EndingHook</text>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="panel flex flex-col gap-2 p-3">
+                <text class="text-sm font-semibold">关键记忆（@(App.LoreMemories().Count)）</text>
+                @if (App.LoreMemories().Count == 0)
+                {
+                    <text class="text-xs text-muted-foreground">暂无高重要性记忆。</text>
+                }
+                @foreach (var m in App.LoreMemories())
+                {
+                    <div @key="m.Id" class="flex flex-col gap-1 rounded-md border border-border p-2">
+                        <div class="flex items-center gap-2">
+                            <text class="text-sm font-medium">@m.Title</text>
+                            <Badge Variant="BadgeVariant.Outline">@App.MemoryTypeText(m.Type)</Badge>
+                            <text class="ml-auto shrink-0 text-xs text-muted-foreground">第 @(m.ChapterNumber) 章</text>
+                        </div>
+                        @if (m.Content.Length > 0)
+                        {
+                            <text class="text-xs text-muted-foreground">@m.Content</text>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

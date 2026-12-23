@@ -1,0 +1,29 @@
+<div class="@App.ProfileCardClass(Profile.Id)">
+    <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2">
+            <div class="@App.ProfileDotClassFor(Profile)"></div>
+            <text class="truncate text-sm font-semibold">@Profile.Name</text>
+            @if (App.IsActiveProfile(Profile.Id))
+            {
+                <Badge Variant="BadgeVariant.Outline">当前</Badge>
+            }
+        </div>
+        <Badge Variant="@App.ProfileModeVariant(Profile)">@App.ProfileModeBadge(Profile)</Badge>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-1">
+        <text class="truncate text-xs text-muted-foreground">@App.ProfileProviderText(Profile) · @App.ProfileModelText(Profile)</text>
+        <text class="truncate text-xs text-muted-foreground">@App.ProfileEndpointText(Profile)</text>
+        <text class="truncate text-xs text-muted-foreground">密钥：@App.ProfileKeyText(Profile)</text>
+    </div>
+
+    <div class="flex items-center gap-2 pt-1">
+        @if (!App.IsActiveProfile(Profile.Id))
+        {
+            <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="() => App.ActivateProfile(Profile.Id)">设为当前</Button>
+        }
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="() => App.BeginEditProfile(Profile.Id)">编辑</Button>
+        <div class="flex-1"></div>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Disabled="@(App.Profiles.Value.Count <= 1)" @onclick="() => App.DeleteProfile(Profile.Id)">删除</Button>
+    </div>
+</div>

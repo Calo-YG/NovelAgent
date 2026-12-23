@@ -1,0 +1,241 @@
+<div class="conv-panel">
+    <div class="panel-header conv-header">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <div class="@App.StatusDotClass()"></div>
+            <text class="shrink-0 whitespace-nowrap text-sm font-semibold">会话指令</text>
+            <Badge Variant="BadgeVariant.Secondary">@App.StreamLabelText()</Badge>
+            @if (App.Streaming.Value)
+            {
+                <text class="shrink-0 whitespace-nowrap text-xs font-medium text-primary">生成中…</text>
+            }
+        </div>
+        <div class="flex shrink-0 items-center gap-1.5">
+            @if (App.CanCancel())
+            {
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.CancelCommand">
+                    <text>取消</text>
+                </Button>
+            }
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="@App.SessionToggleClass()" @onclick="App.ToggleSessions">
+                <text>@App.SessionToggleText()</text>
+            </Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.NewSession">
+                <text>新建</text>
+            </Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.RunHelp">
+                <text>帮助</text>
+            </Button>
+        </div>
+    </div>
+
+    @if (App.HasBots())
+    {
+        <div class="bot-bar">
+            <div class="bot-bar-list">
+                @foreach (var b in App.BotList.Value)
+                {
+                    <Button @key="b.Id" Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Class="@App.BotChipClass(b)" Disabled="@App.Busy.Value" @onclick="() => App.SelectBot(b.Id)">
+                        <text>@App.BotChipLabel(b)</text>
+                    </Button>
+                }
+            </div>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.ToggleBots">
+                <text>@App.BotBarToggleText()</text>
+            </Button>
+        </div>
+    }
+
+    @if (App.ShowBots.Value)
+    {
+        <div class="bot-panel">
+            <div class="bot-panel-head">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-xs font-semibold">本书 Bot</text>
+                    <text class="text-xs text-muted-foreground">每个 Bot 拥有独立人设、职责与可选模型配置。</text>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Xs" Disabled="@App.Busy.Value" @onclick="App.NewBot">
+                        <text>新建 Bot</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="App.CloseBots">
+                        <text>收起</text>
+                    </Button>
+                </div>
+            </div>
+
+            @if (App.BotEditorOpen.Value)
+            {
+                <div class="bot-editor">
+                    <text class="bot-editor-title">@App.BotEditorTitle()</text>
+                    <div class="bot-editor-row">
+                        <div class="bot-editor-field bot-editor-grow">
+                            <text class="bot-field-label">名称</text>
+                            <Input Placeholder="例如：主笔·青岚" Value="@App.BotNameInput.Value" ValueChanged="v => App.BotNameInput.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                        <div class="bot-editor-field bot-editor-emoji">
+                            <text class="bot-field-label">头像</text>
+                            <Input Placeholder="🤖" Value="@App.BotEmojiInput.Value" ValueChanged="v => App.BotEmojiInput.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                    </div>
+                    <div class="bot-editor-field">
+                        <text class="bot-field-label">定位</text>
+                        <Input Placeholder="例如：正文主笔 / 审校 / 世界观架构" Value="@App.BotRoleInput.Value" ValueChanged="v => App.BotRoleInput.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="bot-editor-field">
+                        <text class="bot-field-label">人设与职责指令</text>
+                        <Textarea Placeholder="描述这个 Bot 的性格、专长、工作方式与边界，会注入到它的系统提示词中。" Value="@App.BotPersonaInput.Value" ValueChanged="v => App.BotPersonaInput.Value = v ?? string.Empty" Class="bot-persona-input" />
+                    </div>
+                    <div class="bot-editor-field">
+                        <text class="bot-field-label">模型配置</text>
+                        <NativeSelect Value="@App.BotModelProfileId.Value" ValueChanged="v => App.ApplyBotModelProfile(v)" Class="w-full">
+                            <NativeSelectOption Value="">跟随当前全局模型</NativeSelectOption>
+                            @foreach (var p in App.Profiles.Value)
+                            {
+                                <NativeSelectOption @key="p.Id" Value="@p.Id">@App.BotProfileOptionLabel(p)</NativeSelectOption>
+                            }
+                        </NativeSelect>
+                    </div>
+                    <div class="bot-editor-actions">
+                        <Button Variant="ButtonVariant.Default" Size="ButtonSize.Xs" Disabled="@App.Busy.Value" @onclick="App.SaveBot">
+                            <text>@App.BotEditorSaveText()</text>
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="App.CancelBotEditor">
+                            <text>取消</text>
+                        </Button>
+                    </div>
+                </div>
+            }
+
+            <div class="bot-list">
+                @foreach (var b in App.BotList.Value)
+                {
+                    <div @key="b.Id" class="@App.BotItemClass(b)">
+                        <div class="bot-item-main">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <text class="bot-item-emoji">@b.Emoji</text>
+                                <text class="bot-item-name">@b.Name</text>
+                                @if (App.IsActiveBot(b.Id))
+                                {
+                                    <Badge Variant="BadgeVariant.Secondary">当前</Badge>
+                                }
+                            </div>
+                            <text class="bot-item-role">@App.BotItemMeta(b)</text>
+                            <text class="bot-item-persona">@App.BotPersonaPreview(b)</text>
+                        </div>
+                        <div class="bot-item-actions">
+                            @if (!App.IsActiveBot(b.Id))
+                            {
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Disabled="@App.Busy.Value" @onclick="() => App.SelectBot(b.Id)">
+                                    <text>使用</text>
+                                </Button>
+                            }
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Disabled="@App.Busy.Value" @onclick="() => App.EditBot(b.Id)">
+                                <text>编辑</text>
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="session-del" Disabled="@App.Busy.Value" @onclick="() => App.DeleteBot(b.Id)">
+                                <text>删除</text>
+                            </Button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (App.ShowSessions.Value)
+    {
+        <div class="session-panel">
+            <div class="session-panel-head">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-xs font-semibold">会话历史</text>
+                    <text class="text-xs text-muted-foreground">@App.SessionCountText()</text>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Xs" @onclick="App.NewSession">
+                        <text>新建会话</text>
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="App.CloseSessions">
+                        <text>收起</text>
+                    </Button>
+                </div>
+            </div>
+            @if (App.HasNoSessions())
+            {
+                <div class="session-empty">
+                    <text class="text-xs text-muted-foreground">还没有历史会话。发送第一条指令后会自动保存，可在此恢复或删除。</text>
+                </div>
+            }
+            else
+            {
+                <div class="session-list">
+                    @foreach (var s in App.SessionItems())
+                    {
+                        <div @key="s.Id" class="@App.SessionItemClass(s)">
+                            <div class="session-item-main">
+                                <div class="flex min-w-0 items-center gap-2">
+                                    <text class="session-title">@App.SessionTitle(s)</text>
+                                    <text class="session-meta">@App.SessionTimeText(s)</text>
+                                </div>
+                                <text class="session-book">@App.SessionBookLabel(s)</text>
+                                <text class="session-preview">@App.SessionPreview(s)</text>
+                            </div>
+                            <div class="session-actions">
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="() => App.SwitchSession(s.Id)">
+                                    <text>恢复</text>
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="session-del" @onclick="() => App.DeleteSession(s.Id)">
+                                    <text>删除</text>
+                                </Button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <div class="min-h-0 flex-1 overflow-hidden">
+        <ChatStream App="@App" />
+    </div>
+
+    <div class="conv-footer">
+        <div class="conv-chips">
+            @foreach (var c in App.ChipCommands())
+            {
+                <Button @key="c.Name" Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Class="cmd-chip" Disabled="@App.Busy.Value" @onclick="() => App.RunChip(c.Name)">
+                    <text>@c.Short</text>
+                </Button>
+            }
+        </div>
+
+        @if (App.ShowCommandHints())
+        {
+            <div class="cmd-hints">
+                @foreach (var c in App.CommandHints())
+                {
+                    <Button @key="c.Name" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="cmd-hint" @onclick="() => App.PickCommand(c.Name)">
+                        <div class="cmd-hint-inner">
+                            <div class="flex items-center gap-2">
+                                <text class="cmd-hint-usage">@c.Usage</text>
+                                <text class="cmd-hint-title">@c.Title</text>
+                            </div>
+                            <text class="cmd-hint-desc">@c.Description</text>
+                        </div>
+                    </Button>
+                }
+            </div>
+        }
+
+        <PromptInput OnSubmit="App.SubmitCommand" Class="conv-input">
+            <PromptInputBody>
+                <PromptInputTextarea Value="@App.CommandInput.Value" ValueChanged="App.SetCommandInput" Placeholder="@App.CommandPlaceholder()" Disabled="@App.Busy.Value" />
+            </PromptInputBody>
+            <PromptInputFooter>
+                <PromptInputTools>
+                    <text class="conv-hint">@App.CommandHintText()</text>
+                </PromptInputTools>
+                <PromptInputSubmit Disabled="@App.Busy.Value" Streaming="@App.Streaming.Value" />
+            </PromptInputFooter>
+        </PromptInput>
+    </div>
+</div>

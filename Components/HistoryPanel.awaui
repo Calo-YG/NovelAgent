@@ -1,0 +1,35 @@
+<div class="tool-panel">
+    <div class="tool-panel-head">
+        <div class="flex min-w-0 items-center gap-2">
+            <text class="text-sm font-semibold">历史版本 · 第 @(App.SelectedChapterNumber.Value) 章</text>
+            <Badge Variant="BadgeVariant.Secondary">@App.SnapshotCountText()</Badge>
+        </div>
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="App.CloseHistory"><text>收起</text></Button>
+    </div>
+
+    @if (App.HasNoSnapshots())
+    {
+        <div class="tool-empty">
+            <text class="text-xs text-muted-foreground">还没有历史版本。每次保存、修订或重写章节前，都会自动把旧内容留存为快照（每章最多保留 10 个）；恢复某个版本前也会先保存当前内容。</text>
+        </div>
+    }
+
+    @if (App.HasSnapshots())
+    {
+        <div class="tool-list">
+            @foreach (var s in App.Snapshots.Value)
+            {
+                <div @key="s.FileName" class="snapshot-item">
+                    <div class="snapshot-main">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <text class="snapshot-title">@App.SnapshotTitle(s)</text>
+                            <text class="snapshot-meta">@App.SnapshotMetaText(s)</text>
+                        </div>
+                        <text class="snapshot-preview">@App.SnapshotPreview(s)</text>
+                    </div>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" @onclick="() => App.RestoreSnapshot(s.FileName)"><text>恢复</text></Button>
+                </div>
+            }
+        </div>
+    }
+</div>

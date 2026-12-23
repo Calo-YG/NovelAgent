@@ -1,0 +1,5 @@
+<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background p-4">
+    <div class="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col">
+        <DeconstructionPane App="@App" />
+    </div>
+</div>

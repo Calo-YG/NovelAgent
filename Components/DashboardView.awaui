@@ -1,0 +1,107 @@
+<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+    <!-- 全部作品汇总 -->
+    <div class="metric-strip grid shrink-0 grid-cols-10 gap-px overflow-hidden">
+        <div class="metric"><text class="metric-value">@App.OverviewCount()</text><text class="metric-label">作品</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalChapters()</text><text class="metric-label">总章节</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalWordsText()</text><text class="metric-label">总字数</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalApproved()</text><text class="metric-label">已批准</text></div>
+        <div class="metric"><text class="metric-value">@App.OverviewAvgScore()</text><text class="metric-label">平均审校</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalCharacters()</text><text class="metric-label">人物</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalForeshadow()</text><text class="metric-label">未回收伏笔</text></div>
+        <div class="metric"><text class="metric-value">@App.TotalSubplots()</text><text class="metric-label">进行中支线</text></div>
+        <div class="metric"><text class="metric-value">@App.WordsToday.Value</text><text class="metric-label">今日码字</text></div>
+        <div class="metric"><text class="metric-value">@App.StreakText()</text><text class="metric-label">连续码字</text></div>
+    </div>
+
+    <!-- 作品列表头部与新建表单 -->
+    <div class="panel flex shrink-0 flex-col gap-3 p-3">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-2">
+                <text class="text-sm font-semibold tracking-tight">全部作品</text>
+                <Badge Variant="BadgeVariant.Secondary">@(App.OverviewCount()) 部</Badge>
+                <text class="truncate text-xs text-muted-foreground">共 @App.TotalChapters() 章 · @App.TotalWordsText() 字 · 记忆 @App.TotalMemories() 条</text>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.RefreshDashboard">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@LucideIcons.RefreshCw" Size="14" />
+                        <text>刷新</text>
+                    </div>
+                </Button>
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.ToggleNewBook">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@LucideIcons.Plus" Size="14" />
+                        <text>新建作品</text>
+                    </div>
+                </Button>
+            </div>
+        </div>
+
+        @if (App.ShowNewBook.Value)
+        {
+            <div class="new-book-card">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">书名</text>
+                        <Input Placeholder="例如：末日抉择" Value="@App.NewBookTitle.Value" ValueChanged="v => App.NewBookTitle.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">题材</text>
+                        <NativeSelect Value="@App.NewBookGenre.Value" ValueChanged="v => App.NewBookGenre.Value = v ?? string.Empty" Class="w-full">
+                            @foreach (var g in GenreLibrary.All)
+                            {
+                                <NativeSelectOption @key="g.Id" Value="@g.Id">@g.Name</NativeSelectOption>
+                            }
+                        </NativeSelect>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">全书章节数量</text>
+                        <Input Placeholder="100" Value="@App.NewBookTargetChapters.Value" ValueChanged="v => App.SetNewBookTargetChapters(v)" Class="w-full" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">每章大概字数</text>
+                        <Input Placeholder="3000" Value="@App.NewBookWordsPerChapter.Value" ValueChanged="v => App.SetNewBookWordsPerChapter(v)" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">全书大概字数</text>
+                        <Input Placeholder="300000" Value="@App.NewBookTotalWords.Value" ValueChanged="v => App.SetNewBookTotalWords(v)" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">目标确认</text>
+                        <div class="target-hint">
+                            <text>@App.NewBookTargetPreviewText()</text>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <text class="text-xs font-medium text-muted-foreground">一句话简介（可选）</text>
+                    <Input Placeholder="用一句话说明核心设定或冲突" Value="@App.NewBookPremise.Value" ValueChanged="v => App.NewBookPremise.Value = v ?? string.Empty" Class="w-full" />
+                </div>
+                <div class="flex items-center gap-2">
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.CreateBook">创建作品</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="App.ToggleNewBook">取消</Button>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!App.HasBooks())
+    {
+        <div class="panel flex shrink-0 flex-col items-center justify-center gap-2 p-10">
+            <text class="text-sm font-medium">还没有作品</text>
+            <text class="text-xs text-muted-foreground">点击上方「新建作品」，创建你的第一本书。</text>
+        </div>
+    }
+
+    @if (App.HasBooks())
+    {
+        <div class="grid shrink-0 grid-cols-2 gap-3">
+            @foreach (var o in App.Overviews.Value)
+            {
+                <BookCard @key="o.Book.Id" App="@App" Item="@o" />
+            }
+        </div>
+    }
+</div>

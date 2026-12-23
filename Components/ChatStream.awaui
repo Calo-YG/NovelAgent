@@ -1,0 +1,112 @@
+<MessageScrollerProvider AutoFollow="true">
+    <MessageScroller Class="conv-scroller">
+        <MessageScrollerViewport Class="conv-viewport">
+            <MessageScrollerContent Class="gap-2.5">
+                @foreach (var m in App.Chat.Value)
+                {
+                    <MessageScrollerItem @key="m.Id">
+                        <Message Align="@App.ChatAlign(m)">
+                            <MessageContent Class="gap-1">
+                                @if (m.IsUser)
+                                {
+                                    <Bubble Variant="BubbleVariant.Default">
+                                        <BubbleContent>
+                                            <text class="chat-text">@m.Text</text>
+                                        </BubbleContent>
+                                    </Bubble>
+                                }
+                                @if (m.IsAssistant)
+                                {
+                                    @if (m.HasBot)
+                                    {
+                                        <div class="chat-bot-head">
+                                            <text class="chat-bot-emoji">@m.BotEmoji</text>
+                                            <text class="chat-bot-name">@m.BotName</text>
+                                        </div>
+                                    }
+                                    @if (m.HasThinking)
+                                    {
+                                        <div class="@App.ThinkingClass(m)">
+                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="chat-thinking-toggle" @onclick="() => App.ToggleThinking(m.Id)">
+                                                <text>@App.ThinkingToggleText(m)</text>
+                                            </Button>
+                                            @if (App.IsThinkingOpen(m))
+                                            {
+                                                <text class="chat-thinking-text">@m.Thinking</text>
+                                            }
+                                        </div>
+                                    }
+                                    <Bubble Variant="BubbleVariant.Outline" Class="max-w-full">
+                                        <BubbleContent>
+                                            <MarkdownView Content="@m.Text" Class="md-chat" />
+                                        </BubbleContent>
+                                    </Bubble>
+                                    @if (m.HasUsage)
+                                    {
+                                        <text class="chat-usage">@m.UsageText</text>
+                                    }
+                                }
+                                @if (m.IsTool)
+                                {
+                                    <div class="@App.ToolCardClass(m)">
+                                        <div class="chat-tool-head">
+                                            <div class="@App.ToolDotClass(m)"></div>
+                                            <text class="chat-tool-name">@App.ToolLabel(m)</text>
+                                            <text class="chat-tool-state">@App.ToolStateText(m)</text>
+                                        </div>
+                                        @if (App.HasToolArgs(m))
+                                        {
+                                            <text class="chat-tool-args">@App.ToolArgsText(m)</text>
+                                        }
+                                        @if (App.HasToolResult(m))
+                                        {
+                                            <text class="chat-tool-result">@App.ToolResultText(m)</text>
+                                        }
+                                    </div>
+                                }
+                                @if (m.IsLog)
+                                {
+                                    <div class="chat-log-row">
+                                        <div class="@App.ChatDotClass(m)"></div>
+                                        <text class="@App.ChatLogClass(m)">@m.Text</text>
+                                    </div>
+                                }
+                                <text class="@App.ChatTimeClass(m)">@m.Time</text>
+                            </MessageContent>
+                        </Message>
+                    </MessageScrollerItem>
+                }
+
+                @if (App.ShowStreamingBubble())
+                {
+                    <MessageScrollerItem>
+                        <Message Align="MessageAlign.Start">
+                            <MessageContent Class="gap-1">
+                                <Bubble Variant="BubbleVariant.Outline" Class="max-w-full">
+                                    <BubbleContent Class="chat-stream-bubble">
+                                        <div class="flex items-center gap-2">
+                                            <div class="@App.StreamDotClass()"></div>
+                                            <text class="text-xs font-medium text-muted-foreground">@App.StreamLabelText()</text>
+                                            <text class="ml-auto shrink-0 text-xs text-muted-foreground">@App.StreamWordCountText()</text>
+                                        </div>
+                                        @if (App.HasStreamThinking())
+                                        {
+                                            <div class="chat-stream-thinking">
+                                                <text class="chat-thinking-label">思考中…</text>
+                                                <text class="chat-thinking-text">@App.StreamThinking.Value</text>
+                                            </div>
+                                        }
+                                        <div class="chat-stream-text">
+                                            <MarkdownView Content="@App.StreamDisplayText()" Class="md-chat md-stream" />
+                                        </div>
+                                    </BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageScrollerItem>
+                }
+            </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+    </MessageScroller>
+</MessageScrollerProvider>

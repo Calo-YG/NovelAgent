@@ -1,0 +1,90 @@
+<div class="flex shrink-0 flex-col gap-2">
+    <div class="flex min-w-0 items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-2">
+            <text class="truncate text-lg font-semibold tracking-tight">@App.CurrentBookTitle()</text>
+            <Badge Variant="BadgeVariant.Outline">@App.CurrentGenreLabel()</Badge>
+            <Badge Variant="BadgeVariant.Secondary">@App.TargetProgressText()</Badge>
+            <text class="truncate text-xs text-muted-foreground">@App.TargetWordSummaryText()</text>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.ToggleTargetEditor">
+                <div class="flex items-center gap-1.5">
+                    <Icon Document="@LucideIcons.Settings" Size="14" />
+                    <text>@App.TargetEditorToggleText()</text>
+                </div>
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="shrink-0" @onclick="App.GoDashboard">
+                <div class="flex items-center gap-1.5">
+                    <Icon Document="@LucideIcons.LayoutDashboard" Size="14" />
+                    <text>返回工作台</text>
+                </div>
+            </Button>
+        </div>
+    </div>
+    @if (App.ShowTargetEditor.Value)
+    {
+        <div class="target-editor">
+            <div class="flex items-center justify-between gap-2">
+                <text class="text-xs font-semibold">创作目标确认</text>
+                <text class="text-xs text-muted-foreground">@App.TargetEditorPreviewText()</text>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div class="flex flex-col gap-1.5">
+                    <text class="text-xs font-medium text-muted-foreground">全书章节数量</text>
+                    <Input Placeholder="100" Value="@App.EditTargetChapters.Value" ValueChanged="v => App.SetTargetChapters(v)" Class="w-full" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <text class="text-xs font-medium text-muted-foreground">每章大概字数</text>
+                    <Input Placeholder="3000" Value="@App.EditTargetWordsPerChapter.Value" ValueChanged="v => App.SetTargetWordsPerChapter(v)" Class="w-full" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <text class="text-xs font-medium text-muted-foreground">全书大概字数</text>
+                    <Input Placeholder="300000" Value="@App.EditTargetTotalWords.Value" ValueChanged="v => App.SetTargetTotalWords(v)" Class="w-full" />
+                </div>
+            </div>
+            <text class="text-xs text-muted-foreground">当前进度：@App.TargetForecastText()</text>
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.SaveBookTargets">保存目标</Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="App.CancelTargetEditor">取消</Button>
+                <div class="flex-1"></div>
+                <text class="text-xs text-muted-foreground">保存后同步用于大纲、写作与审校提示词</text>
+            </div>
+        </div>
+    }
+    <div class="flex min-w-0 items-center justify-between gap-3">
+        <text class="min-w-0 flex-1 truncate text-xs text-muted-foreground">@App.TopbarSubtitle()</text>
+        <div class="flex shrink-0 items-center gap-2">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="@App.SearchToggleClass()" @onclick="App.ToggleSearch">
+                <div class="flex items-center gap-1.5">
+                    <Icon Document="@LucideIcons.Search" Size="14" />
+                    <text>搜索</text>
+                </div>
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="@App.HistoryToggleClass()" Disabled="@(!App.HasChapterSelected())" @onclick="App.ToggleHistory">
+                <div class="flex items-center gap-1.5">
+                    <Icon Document="@StudioIcons.History" Size="14" />
+                    <text>版本</text>
+                </div>
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.ExportCurrentBook">
+                <div class="flex items-center gap-1.5">
+                    <Icon Document="@StudioIcons.Download" Size="14" />
+                    <text>导出</text>
+                </div>
+            </Button>
+            @if (!string.IsNullOrEmpty(App.UsageSummary.Value))
+            {
+                <div class="llm-pill shrink-0" title="本会话累计用量">
+                    <text class="text-xs font-medium">@App.UsageSummary.Value</text>
+                </div>
+            }
+            @if (App.ShowStatusPill())
+            {
+                <div class="llm-pill shrink-0">
+                    <div class="@App.StatusDotClass()"></div>
+                    <text class="text-xs font-medium">@App.RunStatus.Value</text>
+                </div>
+            }
+        </div>
+    </div>
+</div>

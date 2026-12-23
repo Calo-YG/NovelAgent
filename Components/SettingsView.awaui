@@ -1,0 +1,333 @@
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-4">
+        <!-- 当前生效模型 -->
+        <div class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+            <div class="flex min-w-0 items-center gap-3">
+                <div class="@App.ProfileDotClass()"></div>
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-semibold">当前生效：@App.ActiveProfileName()</text>
+                    <text class="truncate text-xs text-muted-foreground">@App.ProfileStatusText()</text>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.ReloadProfiles">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@LucideIcons.RefreshCw" Size="14" />
+                        <text>重新载入</text>
+                    </div>
+                </Button>
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.BeginNewProfile">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@LucideIcons.Plus" Size="14" />
+                        <text>新建配置</text>
+                    </div>
+                </Button>
+            </div>
+        </div>
+
+        <!-- 配置列表 -->
+        <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-1">
+                <text class="section-label">模型配置</text>
+                <text class="text-xs text-muted-foreground">共 @(App.Profiles.Value.Count) 个 · 每个配置可独立保存地址、密钥与模型</text>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                @foreach (var p in App.Profiles.Value)
+                {
+                    <ModelProfileCard @key="p.Id" App="@App" Profile="@p" />
+                }
+            </div>
+        </div>
+
+        <!-- 编辑表单 -->
+        @if (App.EditorOpen.Value)
+        {
+            <div class="panel flex flex-col gap-4 p-4">
+                <div class="flex items-center justify-between">
+                    <text class="text-sm font-semibold">@App.EditorTitle()</text>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="App.CancelEditProfile">
+                        <div class="flex items-center gap-1">
+                            <Icon Document="@LucideIcons.X" Size="14" />
+                            <text>取消</text>
+                        </div>
+                    </Button>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <text class="text-xs font-medium text-muted-foreground">快速预设</text>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (var preset in LlmPresets.All)
+                        {
+                            <Button @key="preset.Key" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="() => App.ApplyPreset(preset.Key)">@preset.Label</Button>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <text class="text-xs font-medium text-muted-foreground">内置模型目录（@(App.CatalogProviders().Count) 个提供方）</text>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">提供方</text>
+                            <NativeSelect Value="@App.EditCatalogProvider.Value" ValueChanged="v => App.ApplyCatalogProvider(v)" Class="w-full">
+                                <NativeSelectOption Value="">自动识别</NativeSelectOption>
+                                @foreach (var cp in App.CatalogProviders())
+                                {
+                                    <NativeSelectOption @key="cp.Id" Value="@cp.Id">@cp.Label</NativeSelectOption>
+                                }
+                            </NativeSelect>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">目录模型（@(App.CatalogModels().Count) 个）</text>
+                            <NativeSelect Value="@App.EditModel.Value" ValueChanged="v => App.ApplyCatalogModel(v)" Class="w-full">
+                                <NativeSelectOption Value="@App.EditModel.Value">@(string.IsNullOrWhiteSpace(App.EditModel.Value) ? "自定义模型" : App.EditModel.Value)</NativeSelectOption>
+                                @foreach (var cm in App.CatalogModels())
+                                {
+                                    <NativeSelectOption @key="cm.Id" Value="@cm.Id">@cm.Name</NativeSelectOption>
+                                }
+                            </NativeSelect>
+                        </div>
+                    </div>
+                    <text class="text-xs text-muted-foreground">@App.CatalogModelHint()</text>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">配置名称</text>
+                        <Input Placeholder="例如：DeepSeek 主力" Value="@App.EditName.Value" ValueChanged="v => App.EditName.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">接口类型</text>
+                        <NativeSelect Value="@App.EditProvider.Value" ValueChanged="v => App.EditProvider.Value = v ?? string.Empty" Class="w-full">
+                            <NativeSelectOption Value="OpenAiCompatible">OpenAI 兼容</NativeSelectOption>
+                            <NativeSelectOption Value="Anthropic">Anthropic</NativeSelectOption>
+                            <NativeSelectOption Value="Mock">Mock（离线）</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">Base URL</text>
+                        <Input Placeholder="https://api.deepseek.com/v1" Value="@App.EditBaseUrl.Value" ValueChanged="v => App.EditBaseUrl.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">模型</text>
+                        <Input Placeholder="deepseek-chat" Value="@App.EditModel.Value" ValueChanged="v => App.EditModel.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <text class="text-xs font-medium text-muted-foreground">API Key</text>
+                        <Input Placeholder="sk-..." Value="@App.EditApiKey.Value" ValueChanged="v => App.EditApiKey.Value = v ?? string.Empty" Class="w-full" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">温度（0–2）</text>
+                            <Input Value="@App.EditTemperature.Value" ValueChanged="v => App.EditTemperature.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">最大 Tokens</text>
+                            <Input Value="@App.EditMaxTokens.Value" ValueChanged="v => App.EditMaxTokens.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
+                    <text class="text-xs font-medium text-muted-foreground">高级能力（思考 / 重试 / 缓存 / 上下文）</text>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">上下文窗口（0=自动）</text>
+                            <Input Placeholder="自动" Value="@App.EditContextWindow.Value" ValueChanged="v => App.EditContextWindow.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">思考强度</text>
+                            <NativeSelect Value="@App.EditReasoningEffort.Value" ValueChanged="v => App.EditReasoningEffort.Value = v ?? string.Empty" Class="w-full">
+                                <NativeSelectOption Value="low">low（快速）</NativeSelectOption>
+                                <NativeSelectOption Value="medium">medium（均衡）</NativeSelectOption>
+                                <NativeSelectOption Value="high">high（深度）</NativeSelectOption>
+                            </NativeSelect>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">失败重试次数</text>
+                            <Input Value="@App.EditMaxRetries.Value" ValueChanged="v => App.EditMaxRetries.Value = v ?? string.Empty" Class="w-full" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <text class="text-xs font-medium text-muted-foreground">提示缓存（留空=默认）</text>
+                            <NativeSelect Value="@App.EditCacheRetention.Value" ValueChanged="v => App.EditCacheRetention.Value = v ?? string.Empty" Class="w-full">
+                                <NativeSelectOption Value="">提供方默认</NativeSelectOption>
+                                <NativeSelectOption Value="none">none（关闭）</NativeSelectOption>
+                                <NativeSelectOption Value="short">short（短期）</NativeSelectOption>
+                                <NativeSelectOption Value="long">long（长期）</NativeSelectOption>
+                            </NativeSelect>
+                        </div>
+                        <div class="setting-row rounded-lg border border-border px-3 py-2">
+                            <div class="flex min-w-0 flex-col gap-0.5">
+                                <text class="text-sm font-medium">启用思考过程</text>
+                                <text class="text-xs text-muted-foreground">审校 / 架构 / 修订自动使用高强度，写作使用低强度。</text>
+                            </div>
+                            <Switch Checked="@App.EditReasoning.Value" CheckedChanged="v => App.EditReasoning.Value = v" />
+                        </div>
+                    </div>
+                </div>
+
+                @if (App.HasTestResult())
+                {
+                    <div class="@App.TestResultClass()"><text>@App.TestResult.Value</text></div>
+                }
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.SaveProfile">保存配置</Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Disabled="@App.Testing.Value" @onclick="App.TestProfile">测试连接</Button>
+                    <div class="flex-1"></div>
+                    <text class="text-xs text-muted-foreground">新建配置保存后会自动设为当前使用。</text>
+                </div>
+            </div>
+        }
+
+        <!-- 写作目标 -->
+        <div class="panel flex flex-col gap-3 p-4">
+            <div class="flex flex-col gap-0.5">
+                <text class="text-sm font-semibold">写作目标</text>
+                <text class="text-xs text-muted-foreground">设置每日码字目标，工作台与创作台会显示今日进度（也可在会话中输入 /goal 设置）。</text>
+            </div>
+            <div class="setting-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-medium">每日字数目标</text>
+                    <text class="text-xs text-muted-foreground">今日已写 @(App.WordsToday.Value) 字 · 目标 @(App.DailyGoal.Value) 字 · 完成 @(App.TodayGoalPercent())%（@App.TodayGoalHint()）</text>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <Input Value="@App.GoalInput.Value" ValueChanged="v => App.GoalInput.Value = v ?? string.Empty" Placeholder="2000" Class="goal-input" />
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.SaveGoal">保存目标</Button>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="flex-1"><Progress Value="@App.TodayGoalPercent()" /></div>
+                <text class="text-xs text-muted-foreground">@(App.TodayGoalPercent())%</text>
+            </div>
+            <div class="week-trend">
+                <div class="flex items-center justify-between gap-2">
+                    <text class="text-xs font-medium">近 7 日码字趋势</text>
+                    <text class="text-xs text-muted-foreground">@App.WeekTrendSummaryText()</text>
+                </div>
+                <div class="week-rows">
+                    @foreach (var d in App.WeekTrend.Value)
+                    {
+                        <div @key="d.Date" class="@App.WeekRowClass(d)" title="@App.WeekBarTitle(d)">
+                            <text class="week-day">@App.WeekDayLabel(d)</text>
+                            <div class="week-track"><Progress Value="@App.WeekBarPercent(d)" /></div>
+                            <text class="week-words">@App.WeekWordsText(d)</text>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <!-- 作品存储 -->
+        <div class="panel flex flex-col gap-3 p-4">
+            <div class="flex flex-col gap-0.5">
+                <text class="text-sm font-semibold">作品存储</text>
+                <text class="text-xs text-muted-foreground">设置书本默认保存的根目录；更改后会把现有作品一并迁移到新目录，避免作品丢失。新建作品会保存到该目录下。</text>
+            </div>
+            <div class="setting-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-medium">书本默认保存根目录</text>
+                    <text class="text-xs text-muted-foreground">当前生效：@App.BookRootPath()（@App.BookRootModeText()）</text>
+                </div>
+                <Badge Variant="BadgeVariant.Outline">默认：@App.DefaultBookRootPath()</Badge>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <Input Value="@App.BookRootInput.Value" ValueChanged="v => App.BookRootInput.Value = v ?? string.Empty" Placeholder="@App.BookRootPlaceholder()" Class="book-root-input" />
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.SaveBookRoot">保存根目录</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.ResetBookRoot">恢复默认</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.OpenBookRootFolder">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@StudioIcons.BookOpen" Size="14" />
+                        <text>打开作品目录</text>
+                    </div>
+                </Button>
+            </div>
+            <text class="text-xs text-muted-foreground">支持绝对路径，例如 D:\墨语作品；如果目标目录中已有同名作品文件夹，会提示冲突并且不会移动任何作品。</text>
+        </div>
+        <!-- 系统托盘与通知 -->
+        <div class="panel flex flex-col gap-3 p-4">
+            <div class="flex flex-col gap-0.5">
+                <text class="text-sm font-semibold">系统托盘与通知</text>
+                <text class="text-xs text-muted-foreground">控制关闭窗口的行为与任务完成提醒方式。</text>
+            </div>
+            <div class="setting-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-medium">关闭窗口时最小化到系统托盘</text>
+                    <text class="text-xs text-muted-foreground">开启后点击右上角关闭按钮只隐藏到系统托盘；左键托盘图标可恢复主窗口，右键菜单可退出程序。</text>
+                </div>
+                <Switch Checked="@App.CloseToTray.Value" CheckedChanged="App.SetCloseToTray" />
+            </div>
+            <div class="setting-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-medium">任务完成时发送通知提醒</text>
+                    <text class="text-xs text-muted-foreground">生成章节、审校、修订等任务结束时弹出应用内提醒；窗口不在前台时同时发送系统通知，点击可回到对应章节。</text>
+                </div>
+                <Switch Checked="@App.NotifyOnTaskComplete.Value" CheckedChanged="App.SetNotifyOnTaskComplete" />
+            </div>
+        </div>
+
+        <!-- 人物自生长 -->
+        <div class="panel flex flex-col gap-3 p-4">
+            <div class="flex flex-col gap-0.5">
+                <text class="text-sm font-semibold">人物自生长</text>
+                <text class="text-xs text-muted-foreground">开启后，记忆抽取会记录人物性格、说话方式、行为模式的渐进变化并同步回人物设定，写手与审校会自动参考这些特征。</text>
+            </div>
+            <div class="setting-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                    <text class="text-sm font-medium">启用人物自生长</text>
+                    <text class="text-xs text-muted-foreground">关闭后不再记录与注入人物成长轨迹，人物将保持初始设定。可在会话中输入 /growth 查看人物成长档案。</text>
+                </div>
+                <Switch Checked="@App.CharacterSelfGrowth.Value" CheckedChanged="App.SetCharacterSelfGrowth" />
+            </div>
+        </div>
+
+        <!-- 外部 MCP 工具 -->
+        <div class="panel flex flex-col gap-3 p-4">
+            <div class="flex flex-col gap-0.5">
+                <text class="text-sm font-semibold">外部 MCP 工具</text>
+                <text class="text-xs text-muted-foreground">接入 MCP 服务后，对话 Agent 会自动获得 mcp__ 前缀的外部工具（如文件系统、检索、数据库）。stdio 示例：命令填 npx，参数填 -y modelcontextprotocol/server-filesystem .</text>
+            </div>
+            @foreach (var s in App.McpServers.Value)
+            {
+                <div @key="s.Name" class="setting-row">
+                    <div class="flex min-w-0 flex-col gap-0.5">
+                        <text class="text-sm font-medium">@s.Name</text>
+                        <text class="text-xs text-muted-foreground">@App.McpServerSummary(s)</text>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <Switch Checked="@s.Enabled" CheckedChanged="v => App.ToggleMcpServer(s.Name, v)" />
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => App.RemoveMcpServer(s.Name)">移除</Button>
+                    </div>
+                </div>
+            }
+            <div class="grid grid-cols-2 gap-2">
+                <Input Placeholder="服务名称（如 filesystem）" Value="@App.McpName.Value" ValueChanged="v => App.McpName.Value = v ?? string.Empty" Class="w-full" />
+                <Input Placeholder="传输方式：stdio / http" Value="@App.McpTransport.Value" ValueChanged="v => App.McpTransport.Value = v ?? string.Empty" Class="w-full" />
+                <Input Placeholder="启动命令（stdio），如 npx" Value="@App.McpCommand.Value" ValueChanged="v => App.McpCommand.Value = v ?? string.Empty" Class="w-full" />
+                <Input Placeholder="命令参数，空格分隔" Value="@App.McpArgs.Value" ValueChanged="v => App.McpArgs.Value = v ?? string.Empty" Class="w-full" />
+                <Input Placeholder="服务地址 Url（http 传输）" Value="@App.McpUrl.Value" ValueChanged="v => App.McpUrl.Value = v ?? string.Empty" Class="w-full" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="App.AddMcpServer">添加服务</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.RefreshMcpStatus">刷新连接状态</Button>
+                <text class="text-xs text-muted-foreground">@App.McpStatus.Value</text>
+            </div>
+        </div>
+        <!-- 说明 -->
+        <div class="panel flex flex-col gap-1.5 p-4">
+            <text class="text-sm font-semibold">说明</text>
+            <text class="text-xs text-muted-foreground">· 支持 OpenAI 兼容接口、Anthropic 接口与本地接口（Ollama / LM Studio 等，无需 API Key）。</text>
+            <text class="text-xs text-muted-foreground">· 未填写 API Key 的远程接口会自动降级为 Mock 离线模式，界面仍可完整试用。</text>
+            <text class="text-xs text-muted-foreground">· 所有配置保存在本地配置文件：@App.DataDirText()</text>
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.OpenExportFolder">
+                    <div class="flex items-center gap-1.5">
+                        <Icon Document="@StudioIcons.Download" Size="14" />
+                        <text>打开导出文件夹</text>
+                    </div>
+                </Button>
+                <text class="text-xs text-muted-foreground">导出的 Markdown / TXT 作品默认保存在「文档\墨语导出」。</text>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+<div data-window-region="caption" class="studio-topbar flex h-12 shrink-0 items-stretch justify-between border-b border-border bg-card pl-4">
+    <div class="flex min-w-0 items-center gap-3">
+        <div class="brand-mark brand-mark-sm"><text>墨</text></div>
+        <div class="flex shrink-0 flex-col leading-tight">
+            <text class="text-sm font-semibold tracking-tight">墨语 · Novel Studio</text>
+            <text class="text-[11px] text-muted-foreground">AI 长篇小说创作工作台</text>
+        </div>
+        @if (App.HasBook())
+        {
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="topbar-crumb" @onclick="App.GoWorkspace">
+                <div class="flex min-w-0 items-center gap-1.5">
+                    <Icon Document="@StudioIcons.Book" Size="13" />
+                    <text class="truncate text-xs font-medium">@App.CurrentBookTitle()</text>
+                    <text class="shrink-0 text-xs text-muted-foreground">@App.CurrentBookMetaShort()</text>
+                </div>
+            </Button>
+        }
+    </div>
+    <div class="flex shrink-0 items-center gap-2 pr-2">
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="profile-pill" @onclick="App.GoSettings">
+            <div class="@App.ProfileDotClass()"></div>
+            <text class="truncate text-xs font-medium">@App.ProfileStatusText()</text>
+        </Button>
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.ToggleDark">
+            <div class="flex items-center gap-1.5">
+                <Icon Document="@App.ThemeIcon()" Size="14" />
+                <text>@App.ThemeToggleText()</text>
+            </div>
+        </Button>
+    </div>
+    <div class="win-controls">
+        <Button Variant="ButtonVariant.Ghost" Class="win-btn" @onclick="App.MinimizeWindow">
+            <Icon Document="@LucideIcons.Minus" Size="15" />
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Class="win-btn" @onclick="App.ToggleMaximizeWindow">
+            @if (App.WindowMaximized.Value)
+            {
+                <Icon Document="@LucideIcons.Copy" Size="14" />
+            }
+            else
+            {
+                <Icon Document="@StudioIcons.Square" Size="14" />
+            }
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Class="win-btn win-btn-close" @onclick="App.CloseWindow">
+            <Icon Document="@LucideIcons.X" Size="16" />
+        </Button>
+    </div>
+</div>

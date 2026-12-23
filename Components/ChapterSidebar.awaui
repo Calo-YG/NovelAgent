@@ -1,0 +1,53 @@
+<div class="flex h-full w-full min-h-0 min-w-0 flex-col bg-muted">
+    <div class="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
+        <div class="flex items-center justify-between px-1 py-1">
+            <text class="section-label">章节</text>
+            <div class="flex items-center gap-2">
+                <text class="text-xs text-muted-foreground">@(App.ChaptersList.Value.Count) 章</text>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="side-back-btn" @onclick="App.GoDashboard">
+                    <div class="flex items-center gap-1">
+                        <Icon Document="@LucideIcons.LayoutDashboard" Size="12" />
+                        <text>工作台</text>
+                    </div>
+                </Button>
+            </div>
+        </div>
+
+        @if (!App.HasChapters())
+        {
+            <div class="flex flex-col gap-1 rounded-lg border border-border bg-card px-3 py-3">
+                <text class="text-xs text-muted-foreground">尚无章节，在右侧会话输入 /next 生成第一章。</text>
+            </div>
+        }
+
+        @if (App.HasChapters())
+        {
+            <NativeSelect Value="@App.ChapterFilter.Value" ValueChanged="v => App.SetChapterFilter(v)" Class="w-full">
+                <NativeSelectOption Value="all">全部（@(App.ChapterFilterCount("all"))）</NativeSelectOption>
+                <NativeSelectOption Value="draft">草稿（@(App.ChapterFilterCount("draft"))）</NativeSelectOption>
+                <NativeSelectOption Value="revised">已修订（@(App.ChapterFilterCount("revised"))）</NativeSelectOption>
+                <NativeSelectOption Value="approved">已批准（@(App.ChapterFilterCount("approved"))）</NativeSelectOption>
+                <NativeSelectOption Value="short">偏短（@(App.ChapterFilterCount("short"))）</NativeSelectOption>
+                <NativeSelectOption Value="long">偏长（@(App.ChapterFilterCount("long"))）</NativeSelectOption>
+            </NativeSelect>
+        }
+
+        @if (App.HasChapters() && !App.HasFilteredChapters())
+        {
+            <div class="flex flex-col gap-1 rounded-lg border border-border bg-card px-3 py-3">
+                <text class="text-xs text-muted-foreground">当前筛选条件下没有章节。</text>
+            </div>
+        }
+
+        @foreach (var c in App.FilteredChapters())
+        {
+            <Button @key="c.Number" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.ChapterButtonClass(c)" @onclick="() => App.SelectChapter(c.Number)">
+                <div class="side-item-inner">
+                    <div class="@App.ChapterDotClass(c)"></div>
+                    <text class="truncate">@App.ChapterLabel(c)</text>
+                    <text class="ml-auto shrink-0 text-xs text-muted-foreground">@(c.WordCount) 字</text>
+                </div>
+            </Button>
+        }
+    </div>
+</div>

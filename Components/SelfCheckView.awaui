@@ -1,0 +1,121 @@
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-4">
+        <div class="panel flex shrink-0 flex-col gap-3 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                    <div class="sc-hero-icon">
+                        <Icon Document="@StudioIcons.SelfCheck" Size="20" />
+                    </div>
+                    <div class="flex min-w-0 flex-col gap-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <text class="text-base font-semibold tracking-tight">应用与作品自检查</text>
+                            <div class="@App.SelfCheckStatusClass()">@App.SelfCheckStatusText()</div>
+                        </div>
+                        <text class="text-xs text-muted-foreground">只读检查应用环境、模型配置、存储、技能与当前作品数据，不会修改作品内容。</text>
+                    </div>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <Switch Checked="@App.SelfCheckDeepCheck.Value" CheckedChanged="App.SetSelfCheckDeepCheck" />
+                        <text class="text-xs text-muted-foreground">检测模型连通性</text>
+                    </div>
+                    <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" Disabled="@App.SelfCheckRunning.Value" @onclick="App.RunSelfCheck">
+                        <div class="flex items-center gap-1.5">
+                            <Icon Document="@LucideIcons.RefreshCw" Size="14" />
+                            <text>@App.SelfCheckButtonText()</text>
+                        </div>
+                    </Button>
+                </div>
+            </div>
+            <text class="truncate text-xs text-muted-foreground">@App.SelfCheckContextText()</text>
+        </div>
+
+        @if (!App.HasSelfCheckReport() && !App.SelfCheckRunning.Value)
+        {
+            <div class="panel flex shrink-0 flex-col items-center justify-center gap-2 p-10">
+                <text class="text-sm font-medium">尚未运行自检查</text>
+                <text class="text-xs text-muted-foreground">点击右上角「开始自检」检查应用环境与当前作品数据；如需测试模型网络，可先勾选「检测模型连通性」。</text>
+            </div>
+        }
+
+        @if (App.HasSelfCheckReport())
+        {
+            <div class="grid shrink-0 grid-cols-5 gap-2">
+                <div class="sc-stat is-pass">
+                    <text class="sc-stat-value">@App.SelfCheckPassCount()</text>
+                    <text class="sc-stat-label">通过</text>
+                </div>
+                <div class="sc-stat is-info">
+                    <text class="sc-stat-value">@App.SelfCheckInfoCount()</text>
+                    <text class="sc-stat-label">提示</text>
+                </div>
+                <div class="sc-stat is-warn">
+                    <text class="sc-stat-value">@App.SelfCheckWarningCount()</text>
+                    <text class="sc-stat-label">警告</text>
+                </div>
+                <div class="sc-stat is-error">
+                    <text class="sc-stat-value">@App.SelfCheckErrorCount()</text>
+                    <text class="sc-stat-label">错误</text>
+                </div>
+                <div class="sc-stat is-total">
+                    <text class="sc-stat-value">@App.SelfCheckVisibleCount()</text>
+                    <text class="sc-stat-label">当前显示</text>
+                </div>
+            </div>
+
+            <div class="flex shrink-0 items-center justify-between gap-2 px-1">
+                <text class="text-xs text-muted-foreground">最近检查：@App.SelfCheckTimeText()</text>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.ToggleSelfCheckHidePass">
+                    <text>@App.SelfCheckHidePassText()</text>
+                </Button>
+            </div>
+
+            @if (App.SelfCheckAllPassHidden())
+            {
+                <div class="panel flex shrink-0 flex-col items-center justify-center gap-2 p-8">
+                    <text class="text-sm font-medium">全部检查项均已通过</text>
+                    <text class="text-xs text-muted-foreground">点击「显示全部」可查看每一项通过详情。</text>
+                </div>
+            }
+
+            @foreach (var category in App.SelfCheckCategories())
+            {
+                <div @key="category" class="panel flex shrink-0 flex-col overflow-hidden">
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+                        <text class="text-sm font-semibold">@category</text>
+                        <Badge Variant="BadgeVariant.Outline">@(App.SelfCheckItems(category).Count) / @(App.SelfCheckCategoryTotal(category))</Badge>
+                    </div>
+                    @foreach (var item in App.SelfCheckItems(category))
+                    {
+                        <div @key="item.Id" class="@App.SelfCheckItemClass(item)">
+                            <div class="flex min-w-0 flex-1 flex-col gap-1">
+                                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                    <div class="@App.SelfCheckSeverityClass(item)">@item.SeverityText</div>
+                                    <text class="text-sm font-medium">@item.Title</text>
+                                    @if (App.SelfCheckItemMeta(item).Length > 0)
+                                    {
+                                        <text class="text-xs text-muted-foreground">@App.SelfCheckItemMeta(item)</text>
+                                    }
+                                </div>
+                                @if (item.Detail.Length > 0)
+                                {
+                                    <text class="sc-item-detail">@item.Detail</text>
+                                }
+                                @if (item.Suggestion.Length > 0)
+                                {
+                                    <text class="sc-item-suggestion">建议：@item.Suggestion</text>
+                                }
+                            </div>
+                            @if (App.CanOpenSelfCheckItem(item))
+                            {
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs" Class="shrink-0" @onclick="() => App.OpenSelfCheckItem(item)">
+                                    <text>打开章节</text>
+                                </Button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

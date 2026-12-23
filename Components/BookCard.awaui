@@ -1,0 +1,77 @@
+<div class="@App.BookCardClass(Item)">
+    <div class="flex items-start justify-between gap-2">
+        <div class="flex min-w-0 flex-1 items-start gap-2.5">
+            <div class="book-cover-default shrink-0">
+                <Icon Document="@StudioIcons.BookOpen" Size="18" />
+            </div>
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <text class="truncate text-base font-semibold tracking-tight">@Item.Book.Title</text>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <Badge Variant="BadgeVariant.Outline">@Item.GenreLabel</Badge>
+                    @if (Item.IsSelected)
+                    {
+                        <Badge Variant="BadgeVariant.Secondary">当前作品</Badge>
+                    }
+                    <text class="text-xs text-muted-foreground">@Item.UpdatedText</text>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <text class="book-premise">@Item.PremiseText</text>
+
+    <div class="book-stats grid grid-cols-5 gap-px overflow-hidden">
+        <div class="book-stat"><text class="book-stat-value">@Item.Stats.ChapterCount</text><text class="book-stat-label">章节</text></div>
+        <div class="book-stat"><text class="book-stat-value">@Item.WordsText</text><text class="book-stat-label">总字数</text></div>
+        <div class="book-stat"><text class="book-stat-value">@Item.Stats.ApprovedCount</text><text class="book-stat-label">已批准</text></div>
+        <div class="book-stat"><text class="book-stat-value">@Item.AvgScoreText</text><text class="book-stat-label">平均审校</text></div>
+        <div class="book-stat"><text class="book-stat-value">@Item.Stats.CharacterCount</text><text class="book-stat-label">人物</text></div>
+    </div>
+
+    <div class="book-target-line">
+        <text class="book-target-chip">全书目标 @Item.TargetWordsText</text>
+        <text class="book-target-chip">@Item.TargetChaptersText</text>
+        <text class="book-target-chip">每章约 @Item.WordsPerChapterText</text>
+        <text class="book-target-chip">@Item.AverageChapterText</text>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+            <text class="text-muted-foreground">章节进度 @Item.ProgressText</text>
+            <text class="truncate text-muted-foreground">@Item.LastChapterText</text>
+        </div>
+        <Progress Value="@Item.ProgressPercent" />
+        <div class="flex items-center justify-between gap-2 text-xs">
+            <text class="text-muted-foreground">字数进度 @Item.WordProgressText</text>
+        </div>
+        <Progress Value="@Item.WordProgressPercent" />
+    </div>
+
+    @if (App.IsConfirmingDelete(Item.Book.Id))
+    {
+        <div class="book-danger">
+            <text class="text-xs">确认删除《@Item.Book.Title》？该操作会同时删除全部章节与设定，且不可恢复。</text>
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Destructive" Size="ButtonSize.Sm" @onclick="() => App.DeleteBook(Item.Book.Id)">确认删除</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.CancelDeleteBook">取消</Button>
+            </div>
+        </div>
+    }
+
+    <div class="book-actions">
+        <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" @onclick="() => App.OpenBook(Item.Book.Id)">进入创作台</Button>
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="() => App.ExportBookFromCard(Item.Book.Id)">
+            <div class="flex items-center gap-1">
+                <Icon Document="@StudioIcons.Download" Size="13" />
+                <text>导出</text>
+            </div>
+        </Button>
+        <div class="flex-1"></div>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" @onclick="() => App.RequestDeleteBook(Item.Book.Id)">
+            <div class="flex items-center gap-1">
+                <Icon Document="@StudioIcons.Trash" Size="13" />
+                <text>删除</text>
+            </div>
+        </Button>
+    </div>
+</div>

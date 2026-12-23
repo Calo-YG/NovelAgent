@@ -1,0 +1,112 @@
+@if (!App.HasChapterSelected())
+{
+    <div class="panel flex min-h-0 flex-1 items-center justify-center">
+        <div class="empty-state">
+            <text class="text-sm font-medium">还没有章节</text>
+            <text class="text-xs text-muted-foreground">在右侧会话中输入 /next 或直接描述写作要求，即可生成第一章。</text>
+        </div>
+    </div>
+}
+
+@if (App.HasChapterSelected())
+{
+    <div class="flex shrink-0 items-center gap-2">
+        <Input Placeholder="章节标题" Value="@App.ChapterTitle.Value" ValueChanged="v => App.ChapterTitle.Value = v ?? string.Empty" Class="min-w-0 flex-1" />
+        <Badge Variant="BadgeVariant.Outline">@App.StatusText(App.ChapterStatus.Value)</Badge>
+        <div title="@App.ChapterLengthHintText()">
+            <Badge Variant="@App.ChapterLengthStatusBadge()">@App.ChapterLengthStatusText()</Badge>
+        </div>
+        <div class="segmented shrink-0">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.PreviewTabClass()" @onclick="() => App.SetChapterPreview(true)">
+                <text>阅读</text>
+            </Button>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.EditTabClass()" @onclick="() => App.SetChapterPreview(false)">
+                <text>编辑</text>
+            </Button>
+        </div>
+    </div>
+
+    @if (App.ShowSummaryPanel())
+    {
+        <div class="panel insight-panel flex shrink-0 flex-col gap-1.5">
+            <div class="flex items-center gap-2">
+                <Badge Variant="BadgeVariant.Outline">摘要</Badge>
+                @if (App.ChapterKeyEvents().Count > 0)
+                {
+                    <text class="text-xs text-muted-foreground">@(App.ChapterKeyEvents().Count) 个关键事件</text>
+                }
+            </div>
+            <text class="text-sm">@App.ChapterSummaryText()</text>
+            @if (App.ChapterEndingHook().Length > 0)
+            {
+                <text class="text-xs text-muted-foreground">章末钩子：@App.ChapterEndingHook()</text>
+            }
+        </div>
+    }
+
+    @if (App.ShowAuditPanel())
+    {
+        <div class="panel ws-audit insight-panel flex shrink-0 flex-col gap-1.5">
+            <div class="flex items-center gap-2">
+                <text class="text-sm font-medium">@App.AuditHeadline()</text>
+                <Badge Variant="BadgeVariant.Secondary">审校</Badge>
+            </div>
+            @if (App.AuditSummary().Length > 0)
+            {
+                <text class="text-xs text-muted-foreground">@App.AuditSummary()</text>
+            }
+            <div class="flex flex-col gap-1">
+                @foreach (var issue in App.AuditIssues())
+                {
+                    <div @key="issue.Id" class="flex items-start gap-2 text-xs">
+                        <Badge Variant="@App.SeverityBadge(issue.Severity)">@App.SeverityText(issue.Severity)</Badge>
+                        <text class="flex-1 text-muted-foreground">@issue.Dimension：@issue.Description</text>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="panel flex min-h-0 flex-1 flex-col overflow-hidden">
+        @if (App.IsChapterPreview())
+        {
+            <div class="chapter-reader-scroll">
+                @if (App.CurrentWordCount() > 0)
+                {
+                    <div class="chapter-reader">
+                        <MarkdownView Content="@App.ChapterContent.Value" Class="md-reader" />
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <text class="text-sm font-medium">本章还没有正文</text>
+                        <text class="text-xs text-muted-foreground">切换到「编辑」开始写作，或在右侧会话输入 /next 生成。</text>
+                    </div>
+                }
+            </div>
+        }
+        @if (App.IsChapterEditing())
+        {
+            <Textarea Value="@App.ChapterContent.Value" ValueChanged="v => App.ChapterContent.Value = v ?? string.Empty" Class="studio-editor" />
+        }
+        <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted px-3 py-1.5">
+            <text class="text-xs text-muted-foreground">字数 @(App.CurrentWordCount())</text>
+            <text class="text-xs text-muted-foreground">段落 @(App.CurrentParagraphCount())</text>
+            <text class="text-xs text-muted-foreground">预计阅读 @App.CurrentReadTime()</text>
+            @if (App.HasChapterSummary())
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="@App.SummaryToggleClass()" @onclick="App.ToggleChapterSummary">
+                    <text>@App.SummaryToggleText()</text>
+                </Button>
+            }
+            @if (App.HasAudit())
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="@App.AuditToggleClass()" @onclick="App.ToggleChapterAudit">
+                    <text>@App.AuditToggleText()</text>
+                </Button>
+            }
+            <text class="ml-auto shrink-0 text-xs text-muted-foreground">在右侧会话输入 /save 保存 · /approve 批准</text>
+        </div>
+    </div>
+}

@@ -1,0 +1,24 @@
+<div class="flex shrink-0 items-center justify-between gap-2">
+    <div class="segmented">
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.TextPaneClass()" @onclick="App.SwitchTextPane">
+            <div class="flex items-center gap-1.5">
+                <Icon Document="@StudioIcons.Pen" Size="14" />
+                <text>正文</text>
+            </div>
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.LorePaneClass()" @onclick="App.SwitchLorePane">
+            <div class="flex items-center gap-1.5">
+                <Icon Document="@StudioIcons.BookOpen" Size="14" />
+                <text>资料库</text>
+            </div>
+        </Button>
+    </div>
+    @if (App.IsTextPane())
+    {
+        <text class="truncate text-xs text-muted-foreground">@App.ChapterPaneHint()</text>
+    }
+    @if (App.IsLorePane())
+    {
+        <text class="truncate text-xs text-muted-foreground">@App.LoreSummaryLine()</text>
+    }
+</div>

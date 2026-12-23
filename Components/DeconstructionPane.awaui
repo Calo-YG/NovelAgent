@@ -1,0 +1,73 @@
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+    <div class="panel flex shrink-0 flex-col gap-1.5 px-3 py-2">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2">
+                <text class="shrink-0 text-sm font-semibold">拆书</text>
+                <Badge Variant="@App.DeconstructionBadge()">@App.DeconstructionBadgeText()</Badge>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+                @if (App.DeconstructionActive.Value && App.CanCancel())
+                {
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.CancelCommand">
+                        <text>取消拆书</text>
+                    </Button>
+                }
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" Disabled="@App.DeconstructionActive.Value" @onclick="App.StartDeconstruction">
+                    <text>@App.DeconstructButtonText()</text>
+                </Button>
+            </div>
+        </div>
+        <text class="truncate text-xs text-muted-foreground">拆解参考小说或当前章节的章节功能、剧情结构、人物、伏笔与钩子；报告保存为 deconstruction.md，写手与修订师写作时会自动参考，可在资料库中编辑。</text>
+    </div>
+
+    <div class="flex min-h-0 flex-1 gap-3 overflow-hidden">
+        <div class="style-train-left flex min-h-0 shrink-0 flex-col gap-2 overflow-y-auto pr-1">
+            <WebBookExplorePanel App="@App" Explore="@App.DeconstructExplore" ForStyle="false" />
+            <div class="panel flex flex-col gap-2 p-3">
+                <div class="flex items-center justify-between gap-2">
+                    <text class="text-xs font-semibold">拆解内容</text>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.FillRecentDeconstructChapters">
+                        <text>填入最近 3 章</text>
+                    </Button>
+                </div>
+                <text class="text-xs text-muted-foreground">@App.DeconstructSampleHintText()</text>
+                <Input Value="@App.DeconstructChaptersInput.Value" ValueChanged="v => App.DeconstructChaptersInput.Value = v ?? string.Empty" Placeholder="章节号：1,2,3 或 1-3；留空则仅用参考文本" Class="w-full" />
+
+                <text class="text-xs font-medium text-muted-foreground">参考书名（可选）</text>
+                <Input Value="@App.DeconstructReferenceTitleInput.Value" ValueChanged="v => App.DeconstructReferenceTitleInput.Value = v ?? string.Empty" Placeholder="例如：参考小说的书名或来源" Class="w-full" />
+
+                <text class="text-xs font-medium text-muted-foreground">参考文本（可选）</text>
+                <Textarea Value="@App.DeconstructReferenceTextInput.Value" ValueChanged="v => App.DeconstructReferenceTextInput.Value = v ?? string.Empty" Placeholder="粘贴待拆解的参考小说片段或章节摘录，建议 200-6000 字；仅用于分析，不写入正文。" Class="style-sample-input" />
+
+                <text class="text-xs font-medium text-muted-foreground">拆书重点（可选）</text>
+                <Input Value="@App.DeconstructFocusInput.Value" ValueChanged="v => App.DeconstructFocusInput.Value = v ?? string.Empty" Placeholder="例如：黄金三章 / 爽点节奏 / 悬疑伏笔 / 人物群像" Class="w-full" />
+
+                @if (App.DeconstructionStatusText().Length > 0)
+                {
+                    <text class="text-xs text-muted-foreground">@App.DeconstructionStatusText()</text>
+                }
+            </div>
+        </div>
+
+        <div class="panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div class="flex shrink-0 flex-col gap-1 border-b border-border px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                    <text class="text-sm font-semibold">拆书报告</text>
+                    <Badge Variant="BadgeVariant.Outline">deconstruction.md</Badge>
+                </div>
+                @if (App.HasDeconstructionSummary())
+                {
+                    @if (App.DeconstructionHeadlineText().Length > 0)
+                    {
+                        <text class="truncate text-xs text-foreground">上次拆书：@App.DeconstructionHeadlineText()</text>
+                    }
+                    <text class="truncate text-xs text-muted-foreground">@App.DeconstructionSummaryLine1()</text>
+                    <text class="truncate text-xs text-muted-foreground">@App.DeconstructionSummaryLine2()</text>
+                }
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto p-4">
+                <MarkdownView Content="@App.DeconstructionReportDisplayText()" Class="md-lore" />
+            </div>
+        </div>
+    </div>
+</div>

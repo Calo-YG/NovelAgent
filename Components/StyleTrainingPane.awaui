@@ -1,0 +1,79 @@
+<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+    <div class="panel flex shrink-0 flex-col gap-1.5 px-3 py-2">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2">
+                <text class="shrink-0 text-sm font-semibold">文风训练</text>
+                <Badge Variant="@App.StyleTrainingBadge()">@App.StyleTrainingBadgeText()</Badge>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+                @if (App.StyleTrainingActive.Value && App.CanCancel())
+                {
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" @onclick="App.CancelCommand">
+                        <text>取消训练</text>
+                    </Button>
+                }
+                <Button Variant="ButtonVariant.Default" Size="ButtonSize.Sm" Disabled="@App.StyleTrainingActive.Value" @onclick="App.StartStyleTraining">
+                    <text>@App.StyleButtonText()</text>
+                </Button>
+            </div>
+        </div>
+        <text class="truncate text-xs text-muted-foreground">用你的章节或参考片段训练专属文风，结果写入 style_guide.md，写手、修订师与对话助手自动采用。</text>
+    </div>
+
+    <div class="flex min-h-0 flex-1 gap-3 overflow-hidden">
+        <div class="style-train-left flex min-h-0 shrink-0 flex-col gap-2 overflow-y-auto pr-1">
+            <WebBookExplorePanel App="@App" Explore="@App.StyleExplore" ForStyle="true" />
+            <div class="panel flex flex-col gap-2 p-3">
+                <div class="flex items-center justify-between gap-2">
+                    <text class="text-xs font-semibold">训练样本</text>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip" @onclick="App.FillRecentStyleChapters">
+                        <text>填入最近 3 章</text>
+                    </Button>
+                </div>
+                <text class="text-xs text-muted-foreground">@App.StyleSampleHintText()</text>
+                <Input Value="@App.StyleSampleChaptersInput.Value" ValueChanged="v => App.StyleSampleChaptersInput.Value = v ?? string.Empty" Placeholder="默认最近 3 章；留空则仅用参考文本；或填章节号，如 1,2,3" Class="w-full" />
+
+                <text class="text-xs font-medium text-muted-foreground">参考文本（可选）</text>
+                <Textarea Value="@App.StyleReferenceTextInput.Value" ValueChanged="v => App.StyleReferenceTextInput.Value = v ?? string.Empty" Placeholder="粘贴喜欢的文风参考片段，建议 200-3000 字；仅用于本次训练，不写入作品正文。" Class="style-sample-input" />
+
+                <text class="text-xs font-medium text-muted-foreground">训练方向（可选）</text>
+                <Textarea Value="@App.StyleDirectivesInput.Value" ValueChanged="v => App.StyleDirectivesInput.Value = v ?? string.Empty" Placeholder="例如：更冷峻克制、短句为主、多对白少形容；保留第一人称叙事。" Class="style-directive-input" />
+
+                <div class="flex flex-col gap-1">
+                    <text class="text-xs font-medium text-muted-foreground">训练方式</text>
+                    <NativeSelect Value="@App.StyleTrainMode.Value" ValueChanged="v => App.SetStyleTrainMode(v)" Class="w-full">
+                        <NativeSelectOption Value="merge">融合优化（在现有文风指南上迭代）</NativeSelectOption>
+                        <NativeSelectOption Value="fresh">重新训练（覆盖现有文风指南）</NativeSelectOption>
+                    </NativeSelect>
+                </div>
+
+                @if (App.StyleTrainingStatusText().Length > 0)
+                {
+                    <text class="text-xs text-muted-foreground">@App.StyleTrainingStatusText()</text>
+                }
+            </div>
+
+        </div>
+
+        <div class="panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div class="flex shrink-0 flex-col gap-1 border-b border-border px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                    <text class="text-sm font-semibold">当前文风指南</text>
+                    <Badge Variant="BadgeVariant.Outline">style_guide.md</Badge>
+                </div>
+                @if (App.HasStyleTrainingSummary())
+                {
+                    @if (App.StyleTrainingHeadlineText().Length > 0)
+                    {
+                        <text class="truncate text-xs text-foreground">上次训练：@App.StyleTrainingHeadlineText()</text>
+                    }
+                    <text class="truncate text-xs text-muted-foreground">@App.StyleTrainingSummaryLine1()</text>
+                    <text class="truncate text-xs text-muted-foreground">@App.StyleTrainingSummaryLine2()</text>
+                }
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto p-4">
+                <MarkdownView Content="@App.StyleGuideDisplayText()" Class="md-lore" />
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="menu-rail">
+    <text class="section-label px-2 pb-1">总览</text>
+
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.DashboardMenuClass()" @onclick="App.GoDashboard">
+        <div class="menu-item-inner">
+            <Icon Document="@LucideIcons.LayoutDashboard" Size="16" />
+            <text>工作台</text>
+        </div>
+    </Button>
+
+    <text class="section-label px-2 pb-1 pt-3">当前作品</text>
+    @if (App.HasBook())
+    {
+        <div class="menu-book">
+            <text class="truncate text-xs font-semibold">@App.CurrentBookTitle()</text>
+            <text class="truncate text-xs text-muted-foreground">@App.CurrentBookMetaShort()</text>
+        </div>
+    }
+    @if (!App.HasBook())
+    {
+        <div class="menu-book">
+            <text class="text-xs text-muted-foreground">尚未打开作品</text>
+        </div>
+    }
+
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.WorkspaceMenuClass()" @onclick="App.GoWorkspace">
+        <div class="menu-item-inner">
+            <Icon Document="@StudioIcons.Pen" Size="16" />
+            <text>创作台</text>
+        </div>
+    </Button>
+
+    <text class="section-label px-2 pb-1 pt-3">创作工具</text>
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.StyleMenuClass()" @onclick="App.GoStyleTraining">
+        <div class="menu-item-inner">
+            <Icon Document="@StudioIcons.Style" Size="16" />
+            <text>文风训练</text>
+        </div>
+    </Button>
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.DeconstructMenuClass()" @onclick="App.GoDeconstruction">
+        <div class="menu-item-inner">
+            <Icon Document="@StudioIcons.Deconstruct" Size="16" />
+            <text>拆书</text>
+        </div>
+    </Button>
+
+    <div class="flex-1"></div>
+
+    <div class="flex flex-col gap-1 border-t border-border pt-2">
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.SkillsMenuClass()" @onclick="App.GoSkills">
+            <div class="menu-item-inner">
+                <Icon Document="@LucideIcons.CircleCheck" Size="16" />
+                <text>技能</text>
+            </div>
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.SelfCheckMenuClass()" @onclick="App.GoSelfCheck">
+            <div class="menu-item-inner">
+                <Icon Document="@StudioIcons.SelfCheck" Size="16" />
+                <text>自检查</text>
+            </div>
+        </Button>
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="@App.SettingsMenuClass()" @onclick="App.GoSettings">
+            <div class="menu-item-inner">
+                <Icon Document="@LucideIcons.Settings" Size="16" />
+                <text>设置</text>
+            </div>
+        </Button>
+    </div>
+</div>

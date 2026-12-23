@@ -1,0 +1,79 @@
+<div class="@BodyClass()">
+    @foreach (var b in Blocks())
+    {
+        @if (b.IsHeading)
+        {
+            <div @key="b.Index" class="@b.Class">
+                @foreach (var r in b.Inlines)
+                {
+                    <span @key="r.Index" class="@r.Class">@r.Text</span>
+                }
+            </div>
+        }
+        @if (b.IsParagraph)
+        {
+            <div @key="b.Index" class="@b.Class">
+                @foreach (var r in b.Inlines)
+                {
+                    <span @key="r.Index" class="@r.Class">@r.Text</span>
+                }
+            </div>
+        }
+        @if (b.IsQuote)
+        {
+            <div @key="b.Index" class="@b.Class">
+                @foreach (var r in b.Inlines)
+                {
+                    <span @key="r.Index" class="@r.Class">@r.Text</span>
+                }
+            </div>
+        }
+        @if (b.IsListItem || b.IsOrderedItem)
+        {
+            <div @key="b.Index" class="@b.Class">
+                <text class="md-li-marker">@b.Marker</text>
+                <div class="md-li-body">
+                    @foreach (var r in b.Inlines)
+                    {
+                        <span @key="r.Index" class="@r.Class">@r.Text</span>
+                    }
+                </div>
+            </div>
+        }
+        @if (b.IsCode)
+        {
+            <div @key="b.Index" class="md-code-wrap">
+                @if (b.Language.Length > 0)
+                {
+                    <text class="md-code-lang">@b.Language</text>
+                }
+                <text class="md-code-block">@b.Text</text>
+            </div>
+        }
+        @if (b.IsDivider)
+        {
+            <div @key="b.Index" class="md-hr"></div>
+        }
+        @if (b.IsTable)
+        {
+            <div @key="b.Index" class="md-table-wrap">
+                <div class="md-table">
+                    @foreach (var row in b.TableRows)
+                    {
+                        <div @key="row.Index" class="@row.Class">
+                            @foreach (var cell in row.Cells)
+                            {
+                                <div @key="cell.Index" class="md-td">
+                                    @foreach (var r in cell.Inlines)
+                                    {
+                                        <span @key="r.Index" class="@r.Class">@r.Text</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,20 @@
+<div class="panel flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5">
+    <div class="stat-inline"><text class="stat-inline-label">章节进度</text><text class="stat-inline-value">@App.TargetProgressText()</text></div>
+    <div class="stat-inline"><text class="stat-inline-label">全书字数</text><text class="stat-inline-value">@App.StatWords()</text><text class="stat-inline-label">/ @App.TargetWordsText()</text></div>
+    <div class="stat-inline"><text class="stat-inline-label">平均审校</text><text class="stat-inline-value">@App.StatAvgScore()</text></div>
+    <div class="stat-inline"><text class="stat-inline-label">今日码字</text><text class="stat-inline-value">@App.TodayGoalText()</text><text class="stat-inline-label">@(App.TodayGoalPercent())%</text></div>
+    @if (App.ShowAllMetrics.Value)
+    {
+        <div class="stat-inline"><text class="stat-inline-label">目标进度</text><text class="stat-inline-value">@App.TargetWordProgressText()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">每章目标</text><text class="stat-inline-value">@App.WordsPerChapterText()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">当前均章</text><text class="stat-inline-value">@App.AverageChapterWordsText()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">已批准</text><text class="stat-inline-value">@App.StatApproved()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">人物</text><text class="stat-inline-value">@App.StatCharacters()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">记忆</text><text class="stat-inline-value">@App.StatMemories()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">未回收伏笔</text><text class="stat-inline-value">@App.StatForeshadow()</text></div>
+        <div class="stat-inline"><text class="stat-inline-label">进行中支线</text><text class="stat-inline-value">@App.StatSubplots()</text></div>
+    }
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs" Class="cmd-chip ml-auto" @onclick="App.ToggleMetrics">
+        <text>@App.MetricsToggleText()</text>
+    </Button>
+</div>

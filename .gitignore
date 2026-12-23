@@ -1,0 +1,20 @@
+# 构建产物与打包目录
+bin/
+obj/
+dist/
+publish/
+
+# 本地遗留的临时副本
+Models/Character.b64
+Models/Character_copy.txt
+Models/StudioCommand.b64
+
+# 用户与 IDE 文件
+.vs/
+*.user
+*.suo
+*.pdb
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

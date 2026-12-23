@@ -1,0 +1,46 @@
+<div class="flex h-full min-h-0 min-w-0 flex-1">
+    <ResizablePanelGroup Class="min-h-0 min-w-0 flex-1">
+        <ResizablePanel DefaultSize="@App.WorkspaceSidebarSize" MinSize="9" MaxSize="26" OnResize="v => App.OnWorkspacePanelResize(0, v)">
+            <ChapterSidebar App="@App" />
+        </ResizablePanel>
+
+        <ResizableHandle WithHandle="true" Class="ws-handle" OnDragging="App.OnWorkspaceDragEnd" />
+
+        <ResizablePanel DefaultSize="@App.WorkspaceMiddleSize" MinSize="42" MaxSize="80" OnResize="v => App.OnWorkspacePanelResize(1, v)">
+            <div class="flex h-full min-h-0 min-w-0 flex-col gap-2 overflow-hidden bg-background p-3">
+                <WorkspaceHeader App="@App" />
+                <WorkspaceMetrics App="@App" />
+                @if (App.Busy.Value || App.Streaming.Value)
+                {
+                    <PipelineBar App="@App" />
+                }
+                @if (App.ShowSearch.Value)
+                {
+                    <SearchPanel App="@App" />
+                }
+                @if (App.ShowHistory.Value)
+                {
+                    <HistoryPanel App="@App" />
+                }
+
+                <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+                    <PaneSwitch App="@App" />
+                    @if (App.IsTextPane())
+                    {
+                        <ChapterEditorPane App="@App" />
+                    }
+                    @if (App.IsLorePane())
+                    {
+                        <LorePane App="@App" />
+                    }
+                </div>
+            </div>
+        </ResizablePanel>
+
+        <ResizableHandle WithHandle="true" Class="ws-handle" OnDragging="App.OnWorkspaceDragEnd" />
+
+        <ResizablePanel DefaultSize="@App.WorkspaceChatSize" MinSize="22" MaxSize="58" OnResize="v => App.OnWorkspacePanelResize(2, v)">
+            <ConversationPanel App="@App" />
+        </ResizablePanel>
+    </ResizablePanelGroup>
+</div>

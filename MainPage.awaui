@@ -1,0 +1,51 @@
+<div class="studio-shell flex h-full w-full flex-col overflow-hidden bg-background text-foreground">
+    <TopBar App="@_state" />
+
+    <div class="flex min-h-0 flex-1">
+        <MenuRail App="@_state" />
+
+        <div class="studio-surface flex min-w-0 flex-1 flex-col bg-background">
+            @if (_state.ActiveTab.Value != "workspace")
+            {
+                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5">
+                    <div class="flex min-w-0 flex-col gap-0.5">
+                        <text class="text-sm font-semibold tracking-tight">@_state.ActivePageTitle()</text>
+                        <text class="truncate text-xs text-muted-foreground">@_state.ActivePageHint()</text>
+                    </div>
+                    <text class="shrink-0 truncate text-xs text-muted-foreground">@_state.PageContextText()</text>
+                </div>
+            }
+
+            @if (_state.ActiveTab.Value == "dashboard")
+            {
+                <DashboardView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "workspace" && _state.HasBook())
+            {
+                <WorkspaceView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "style" && _state.HasBook())
+            {
+                <StyleTrainingView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "deconstruct" && _state.HasBook())
+            {
+                <DeconstructionView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "skills")
+            {
+                <SkillsView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "selfcheck")
+            {
+                <SelfCheckView App="@_state" />
+            }
+            @if (_state.ActiveTab.Value == "settings")
+            {
+                <SettingsView App="@_state" />
+            }
+        </div>
+    </div>
+
+    <Toaster Store="@_state.Toasts" Position="ToasterPosition.BottomRight" RichColors="true" CloseButton="true" />
+</div>

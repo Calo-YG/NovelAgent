@@ -1,0 +1,19 @@
+<div class="panel flex shrink-0 items-center gap-3 overflow-hidden px-3 py-2">
+    <div class="stepper min-w-0 flex-1">
+        <div class="@App.StepClass(0)"><div class="step-index"><text>1</text></div><text class="step-label">@App.StepLabel(0)</text></div>
+        <div class="@App.StepConnectorClass(0)"></div>
+        <div class="@App.StepClass(1)"><div class="step-index"><text>2</text></div><text class="step-label">@App.StepLabel(1)</text></div>
+        <div class="@App.StepConnectorClass(1)"></div>
+        <div class="@App.StepClass(2)"><div class="step-index"><text>3</text></div><text class="step-label">@App.StepLabel(2)</text></div>
+        <div class="@App.StepConnectorClass(2)"></div>
+        <div class="@App.StepClass(3)"><div class="step-index"><text>4</text></div><text class="step-label">@App.StepLabel(3)</text></div>
+        <div class="@App.StepConnectorClass(3)"></div>
+        <div class="@App.StepClass(4)"><div class="step-index"><text>5</text></div><text class="step-label">@App.StepLabel(4)</text></div>
+        <div class="@App.StepConnectorClass(4)"></div>
+        <div class="@App.StepClass(5)"><div class="step-index"><text>6</text></div><text class="step-label">@App.StepLabel(5)</text></div>
+    </div>
+    <div class="flex shrink-0 items-center gap-2">
+        <Progress Value="@App.Percent.Value" Class="w-14" />
+        <text class="w-8 shrink-0 text-right text-xs text-muted-foreground">@(App.Percent.Value)%</text>
+    </div>
+</div>
