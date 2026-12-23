@@ -312,8 +312,7 @@ public sealed partial class StudioState
     {
         try
         {
-            Directory.CreateDirectory(Skills.UserSkillsDir);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Skills.UserSkillsDir + "\"") { UseShellExecute = true });
+            AppPaths.OpenFolder(Skills.UserSkillsDir);
         }
         catch (Exception ex)
         {

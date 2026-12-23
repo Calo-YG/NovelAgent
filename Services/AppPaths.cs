@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 
 namespace NovelAgent.Services;
@@ -31,5 +32,16 @@ public static class AppPaths
         Directory.CreateDirectory(RootDir);
         Directory.CreateDirectory(BooksDir);
         Directory.CreateDirectory(UserSkillsDir);
+    }
+
+    /// <summary>在系统文件管理器中打开目录（Windows 资源管理器 / macOS Finder / Linux 默认文件管理器）。</summary>
+    public static void OpenFolder(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        string file;
+        if (OperatingSystem.IsWindows()) file = "explorer.exe";
+        else if (OperatingSystem.IsMacOS()) file = "open";
+        else file = "xdg-open";
+        Process.Start(new ProcessStartInfo(file, "\"" + dir + "\"") { UseShellExecute = true });
     }
 }

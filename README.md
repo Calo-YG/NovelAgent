@@ -18,11 +18,22 @@
 
 ## 下载与运行
 
-前往 [Releases](../../releases) 下载 Windows 自包含压缩包 `NovelAgent-win-x64-v1.0.0.zip`，解压后直接运行 `NovelAgent.exe`（无需安装 .NET 运行时）。
+前往 [Releases](../../releases) 下载 **v1.0.1** 自包含包（均无需安装 .NET 运行时）：
+
+| 平台 | 文件 | 运行方式 |
+| --- | --- | --- |
+| Windows x64 | `NovelAgent-win-x64-v1.0.1.zip` | 解压后运行 `NovelAgent-win-x64\NovelAgent.exe` |
+| Windows ARM64 | `NovelAgent-win-arm64-v1.0.1.zip` | 解压后运行 `NovelAgent-win-arm64\NovelAgent.exe` |
+| macOS Apple Silicon | `NovelAgent-macos-arm64-v1.0.1.zip` | 解压得到 `NovelAgent.app`，双击运行（未签名，首次请右键 → 打开） |
+| macOS Intel | `NovelAgent-macos-x64-v1.0.1.zip` | 解压得到 `NovelAgent.app`，双击运行（未签名，首次请右键 → 打开） |
+| Linux x64 | `NovelAgent-linux-x64-v1.0.1.tar.gz` | `tar -xzf ...` 后运行 `NovelAgent-linux-x64/NovelAgent` |
+| Linux ARM64 | `NovelAgent-linux-arm64-v1.0.1.tar.gz` | `tar -xzf ...` 后运行 `NovelAgent-linux-arm64/NovelAgent` |
+
+Linux 桌面运行需要系统具备 X11 或 Wayland 图形环境（常见桌面发行版默认已带）。macOS 包未做 Apple 公证，若被 Gatekeeper 拦截，请在「系统设置 → 隐私与安全性」中允许，或执行 `xattr -dr com.apple.quarantine NovelAgent.app`。
 
 首次启动后，在「设置」中配置模型提供方（OpenAI 兼容、Anthropic 或 Mock 离线模式）。API 密钥仅保存在本机用户目录，不会写入仓库。
 
-用户数据默认保存于 `%LOCALAPPDATA%\NovelAgent`（作品 `books/`、会话 `sessions/`、配置 `config.json`、统计 `stats.json`、自定义技能 `skills/`），可在「设置 → 作品存储」修改书本默认保存根目录。
+用户数据默认保存于系统用户数据目录下的 `NovelAgent`（Windows 为 `%LOCALAPPDATA%\NovelAgent`，macOS/Linux 为 `~/.local/share/NovelAgent`；包含作品 `books/`、会话 `sessions/`、配置 `config.json`、统计 `stats.json`、自定义技能 `skills/`），可在「设置 → 作品存储」修改书本默认保存根目录。
 
 ## 从源码构建
 
@@ -40,7 +51,7 @@ dotnet bin\Release\net11.0\NovelAgent.dll --selftest
 dotnet bin\Release\net11.0\NovelAgent.dll --fulltest
 ```
 
-发布自包含单文件（win-x64）：
+发布自包含单文件（支持 `win-x64` / `win-arm64` / `linux-x64` / `linux-arm64` / `osx-x64` / `osx-arm64`）：
 
 ```powershell
 dotnet publish NovelAgent.csproj -c Release -r win-x64 --self-contained true `
@@ -48,6 +59,8 @@ dotnet publish NovelAgent.csproj -c Release -r win-x64 --self-contained true `
   -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false `
   -o dist\NovelAgent-win-x64
 ```
+
+macOS 包为 `NovelAgent.app` 应用束（`Contents/MacOS/NovelAgent` + `Contents/MacOS/Skills` + `Info.plist`），Linux 包为保留可执行权限的 `tar.gz`。
 
 ## 目录结构
 

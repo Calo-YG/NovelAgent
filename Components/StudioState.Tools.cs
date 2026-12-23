@@ -281,9 +281,7 @@ public sealed partial class StudioState
     {
         try
         {
-            string dir = Exporter.ExportDir;
-            Directory.CreateDirectory(dir);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + dir + "\"") { UseShellExecute = true });
+            AppPaths.OpenFolder(Exporter.ExportDir);
         }
         catch (Exception ex)
         {

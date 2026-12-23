@@ -81,8 +81,7 @@ public sealed partial class StudioState
     {
         try
         {
-            Directory.CreateDirectory(Store.BooksRoot);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Store.BooksRoot + "\"") { UseShellExecute = true });
+            AppPaths.OpenFolder(Store.BooksRoot);
         }
         catch (Exception ex)
         {
